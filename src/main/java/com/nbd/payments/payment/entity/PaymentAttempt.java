@@ -1,4 +1,3 @@
-
 package com.nbd.payments.payment.entity;
 
 import jakarta.persistence.*;

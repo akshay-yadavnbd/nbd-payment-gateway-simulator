@@ -1,12 +1,11 @@
-
 package com.nbd.payments.payment.entity;
-
 import com.nbd.payments.merchant.entity.Merchant;
 
 import jakarta.persistence.*;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 
 @Entity
 @Table(name = "payments")
@@ -52,6 +51,12 @@ public class Payment {
 
     @Column(name = "return_url", length = 2048)
     private String returnUrl;
+
+    @Column(name = "allowed_payment_methods", nullable = false, length = 20)
+    private String allowedPaymentMethods = "CARD";
+
+    @Column(name = "payment_method", length = 10)
+    private String paymentMethod;
 
     protected Payment() {}
 
@@ -168,12 +173,41 @@ public class Payment {
         return returnUrl;
     }
 
+    public List<String> getAllowedPaymentMethods() {
+        return List.of(allowedPaymentMethods.split(","));
+    }
+
+    public String getPaymentMethod() {
+        return paymentMethod;
+    }
+
     public void setIdempotencyKey(String idempotencyKey) {
         this.idempotencyKey = idempotencyKey;
     }
 
     public void setReturnUrl(String returnUrl) {
         this.returnUrl = returnUrl;
+    }
+
+    public void setAllowedPaymentMethods(List<String> paymentMethods) {
+        boolean cardEnabled = paymentMethods.contains("CARD");
+        boolean upiEnabled = paymentMethods.contains("UPI");
+
+        if (cardEnabled && upiEnabled) {
+            this.allowedPaymentMethods = "CARD,UPI";
+        } else if (upiEnabled) {
+            this.allowedPaymentMethods = "UPI";
+        } else if (cardEnabled) {
+            this.allowedPaymentMethods = "CARD";
+        } else {
+            throw new IllegalArgumentException(
+                    "At least one supported payment method is required"
+            );
+        }
+    }
+
+    public void setPaymentMethod(String paymentMethod) {
+        this.paymentMethod = paymentMethod;
     }
 
 }

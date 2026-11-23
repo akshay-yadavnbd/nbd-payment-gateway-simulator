@@ -31,7 +31,8 @@ public class SecurityConfig {
                     "/api/v1/merchants/login",
                     "/api/v1/admin/login",
                     "/api/v1/payments",
-                    "/api/v1/payments/checkout/*/pay"
+                    "/api/v1/payments/checkout/*/pay",
+                    "/api/v1/payments/checkout/*/upi-sessions"
                 )
             )
             .authorizeHttpRequests(auth -> auth
@@ -50,7 +51,10 @@ public class SecurityConfig {
                     "/api/v1/health",
                     "/api/v1/email-verification/verify",
                     "/api/v1/email-verification/registration-status",
-                    "/api/v1/payments/checkout/*"
+                    "/api/v1/payments/checkout/*",
+                    "/api/v1/payments/*",
+                    "/api/v1/merchants/csrf",
+                    "/api/v1/payments/upi-sessions/*"
                 ).permitAll()
 
                 .requestMatchers(
@@ -64,21 +68,15 @@ public class SecurityConfig {
                     "/api/v1/email-verification/send",
                     "/api/v1/email-verification/request",
                     "/api/v1/auth/merchant/forgot-password",
-                    "/api/v1/auth/merchant/reset-password"
+                    "/api/v1/auth/merchant/reset-password",
+                    "/api/v1/payments/checkout/*/upi-sessions"
                 ).permitAll()
 
                 .requestMatchers("/api/v1/admin/**")
                 .hasRole("ADMIN")
 
-                .requestMatchers(
-                    HttpMethod.GET,
-                    "/api/v1/merchants/csrf"
-                ).permitAll()
-
                 .requestMatchers("/api/v1/merchants/**")
                 .hasRole("MERCHANT")
-
-                .requestMatchers(HttpMethod.GET, "/api/v1/payments/*").permitAll()
 
                 .anyRequest().authenticated()
             )

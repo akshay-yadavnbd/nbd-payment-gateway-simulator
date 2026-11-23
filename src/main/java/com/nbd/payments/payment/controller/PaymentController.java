@@ -1,4 +1,3 @@
-
 package com.nbd.payments.payment.controller;
 
 import com.nbd.payments.merchant.entity.Merchant;
@@ -7,6 +6,8 @@ import com.nbd.payments.payment.dto.CardPaymentRequest;
 import com.nbd.payments.payment.dto.CardPaymentResponse;
 import com.nbd.payments.payment.dto.CreatePaymentRequest;
 import com.nbd.payments.payment.dto.PaymentResponse;
+import com.nbd.payments.payment.dto.UpiSessionRequest;
+import com.nbd.payments.payment.dto.UpiSessionStatusResponse;
 import com.nbd.payments.payment.service.PaymentService;
 import com.nbd.payments.payment.dto.MerchantPaymentStatusResponse;
 
@@ -73,7 +74,8 @@ public class PaymentController {
                 apiKeyMerchant,
                 request.amountPaise(),
                 idempotencyKey,
-                request.returnUrl()
+                request.returnUrl(),
+                request.paymentMethods()
         );
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -91,6 +93,30 @@ public class PaymentController {
                                 request
                         )
                 );
+        }
+
+        @PostMapping("/checkout/{checkoutToken}/upi-sessions")
+        public ResponseEntity<Map<String, Object>> createUpiSession(
+                @PathVariable String checkoutToken,
+                @Valid @RequestBody UpiSessionRequest request
+        ) {
+                return ResponseEntity
+                        .status(HttpStatus.CREATED)
+                        .body(
+                                paymentService.createUpiSession(
+                                        checkoutToken,
+                                        request.selectedOutcome()
+                                )
+                        );
+        }
+
+        @GetMapping("/upi-sessions/{sessionId}")
+        public ResponseEntity<UpiSessionStatusResponse> getUpiSessionStatus(
+                @PathVariable String sessionId
+        ) {
+        return ResponseEntity.ok(
+                paymentService.getUpiSessionStatus(sessionId)
+        );
         }
 
         @GetMapping("/checkout/{checkoutToken}")

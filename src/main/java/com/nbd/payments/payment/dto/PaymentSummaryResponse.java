@@ -1,4 +1,3 @@
-
 package com.nbd.payments.payment.dto;
 
 import com.nbd.payments.payment.entity.Payment;

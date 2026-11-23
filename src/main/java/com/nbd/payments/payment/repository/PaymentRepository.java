@@ -1,4 +1,3 @@
-
 package com.nbd.payments.payment.repository;
 
 import com.nbd.payments.payment.entity.Payment;

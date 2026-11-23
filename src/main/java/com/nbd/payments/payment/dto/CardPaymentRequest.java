@@ -1,4 +1,3 @@
-
 package com.nbd.payments.payment.dto;
 
 import jakarta.validation.constraints.NotBlank;

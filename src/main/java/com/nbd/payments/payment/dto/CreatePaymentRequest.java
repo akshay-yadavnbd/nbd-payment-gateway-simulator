@@ -1,9 +1,11 @@
-
 package com.nbd.payments.payment.dto;
+
+import java.util.List;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 public record CreatePaymentRequest(
 
@@ -15,6 +17,17 @@ public record CreatePaymentRequest(
     @Pattern(regexp = "INR", message = "Only INR is supported")
     String currency,
 
-    String returnUrl
+    String returnUrl,
 
-) {}
+    @Size(min = 1, message = "At least one payment method must be selected")
+    List<String> paymentMethods
+
+
+
+) {
+    public CreatePaymentRequest {
+        paymentMethods = paymentMethods == null
+                ? List.of("CARD")
+                : List.copyOf(paymentMethods);
+    }
+}

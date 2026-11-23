@@ -393,6 +393,27 @@
                     placeholder="Example: 500.00"
                     required
                 >
+                <label>Accepted Payment Methods</label>
+
+                    <div>
+                        <label>
+                            <input
+                                type="checkbox"
+                                id="enableCard"
+                                checked
+                            >
+                            Card
+                        </label>
+
+                        <label>
+                            <input
+                                type="checkbox"
+                                id="enableUpi"
+                                checked
+                            >
+                            UPI
+                        </label>
+                    </div>
 
                 <button type="submit">
                     Create Payment
@@ -1274,25 +1295,34 @@ $("paymentForm").addEventListener(
                 pendingPaymentAmount = amountPaise;
             }
 
+            const paymentMethods = [];
+
+            if ($("enableCard").checked) {
+                paymentMethods.push("CARD");
+            }
+
+            if ($("enableUpi").checked) {
+                paymentMethods.push("UPI");
+            }
+
+            if (paymentMethods.length === 0) {
+                throw new Error("Select at least one payment method.");
+            }
+
             const result = await api(
                 "/api/v1/payments",
                 {
                     method: "POST",
 
                     headers: {
-
                         "X-API-Key": apiKey,
-
                         "Idempotency-Key": pendingIdempotencyKey
-
                     },
 
                     body: JSON.stringify({
-
                         amountPaise: amountPaise,
-
-                        currency: "INR"
-
+                        currency: "INR",
+                        paymentMethods: paymentMethods
                     })
                 }
             );

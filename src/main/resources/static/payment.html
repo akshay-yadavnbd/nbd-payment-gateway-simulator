@@ -1,382 +1,1161 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>NBD Payments - Checkout</title>
-
-    <link rel="stylesheet" href="/css/style.css">
+    <title>NBD Payments — Secure Checkout</title>
 
     <style>
-        #paymentMessage {
-            margin-top: 15px;
-        }
-
-        #paymentForm input {
+        * {
             box-sizing: border-box;
-            width: 100%;
         }
 
-        #paymentForm button:disabled {
-            opacity: 0.6;
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 35px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f3f5f9;
+            color: #172033;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        .checkout {
+            width: 100%;
+            max-width: 460px;
+            background: #fff;
+            border: 1px solid #e8ebf1;
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 18px 55px rgba(20, 35, 65, 0.09);
+        }
+
+        .header {
+            padding: 25px 28px 22px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 19px;
+            font-weight: 750;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-mark {
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            color: white;
+            background: #2458db;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .secure-label {
+            margin-top: 6px;
+            color: #8992a4;
+            font-size: 11px;
+            letter-spacing: 1.1px;
+            text-transform: uppercase;
+        }
+
+        .content {
+            padding: 26px 28px 30px;
+        }
+
+        .merchant-label {
+            color: #8a93a5;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .merchant-name {
+            font-size: 16px;
+            font-weight: 650;
+        }
+
+        .amount-box {
+            margin: 20px 0 25px;
+            padding: 19px;
+            text-align: center;
+            border-radius: 15px;
+            background: #f6f8fc;
+        }
+
+        .amount-label {
+            color: #8992a4;
+            font-size: 12px;
+        }
+
+        .amount {
+            margin-top: 5px;
+            font-size: 34px;
+            font-weight: 750;
+            letter-spacing: -1.5px;
+        }
+
+        .section-title {
+            margin-bottom: 12px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .method-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 11px;
+            margin-bottom: 22px;
+        }
+
+        .method-option {
+            padding: 15px 12px;
+            border: 1.5px solid #e4e8ef;
+            border-radius: 13px;
+            background: white;
+            text-align: left;
+            cursor: pointer;
+            transition: .2s ease;
+        }
+
+        .method-option:hover {
+            border-color: #9aafea;
+        }
+
+        .method-option.active {
+            border-color: #2458db;
+            background: #f5f8ff;
+        }
+
+        .method-icon {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 21px;
+        }
+
+        .method-name {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .method-description {
+            display: block;
+            margin-top: 3px;
+            color: #929bad;
+            font-size: 11px;
+        }
+
+        .field {
+            margin-bottom: 15px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 7px;
+            color: #596477;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            height: 45px;
+            padding: 0 13px;
+            border: 1px solid #dfe4ed;
+            border-radius: 9px;
+            outline: none;
+            background: white;
+            color: #172033;
+            font: inherit;
+            font-size: 14px;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: #2458db;
+            box-shadow: 0 0 0 3px rgba(36, 88, 219, .09);
+        }
+
+        .field-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .primary-button {
+            width: 100%;
+            min-height: 48px;
+            border: 0;
+            border-radius: 10px;
+            background: #2458db;
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s ease;
+        }
+
+        .primary-button:hover {
+            background: #1948c3;
+        }
+
+        .primary-button:disabled {
+            opacity: .6;
             cursor: not-allowed;
         }
-    </style>
 
+        .message {
+            display: none;
+            margin-top: 14px;
+            padding: 12px;
+            border-radius: 9px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .message.error {
+            display: block;
+            color: #b42318;
+            background: #fff1f0;
+        }
+
+        .message.success {
+            display: block;
+            color: #137447;
+            background: #ecfdf3;
+        }
+
+        .upi-panel {
+            display: none;
+            text-align: center;
+        }
+
+        .upi-panel.visible {
+            display: block;
+        }
+
+        .simulator-notice {
+            margin-bottom: 17px;
+            padding: 11px 12px;
+            border: 1px solid #f0dca9;
+            border-radius: 10px;
+            background: #fff9e9;
+            color: #795b13;
+            font-size: 11px;
+            line-height: 1.5;
+            text-align: left;
+        }
+
+        .qr-card {
+            padding: 20px 15px;
+            border: 1px solid #e9edf4;
+            border-radius: 15px;
+            background: #fff;
+        }
+
+        .qr-heading {
+            margin-bottom: 14px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .qr-container {
+            width: 220px;
+            height: 220px;
+            margin: 0 auto;
+            display: grid;
+            place-items: center;
+            border: 1px solid #edf0f5;
+            border-radius: 12px;
+            background: white;
+            overflow: hidden;
+        }
+
+        .qr-container img,
+        .qr-container canvas {
+            max-width: 200px;
+            max-height: 200px;
+        }
+
+        .qr-fallback {
+            padding: 15px;
+            color: #8a93a5;
+            font-size: 12px;
+        }
+
+        .qr-amount {
+            margin-top: 14px;
+            font-size: 24px;
+            font-weight: 750;
+        }
+
+        .qr-merchant {
+            margin-top: 4px;
+            color: #7d8799;
+            font-size: 12px;
+        }
+
+        .timer-area {
+            margin-top: 20px;
+        }
+
+        .timer-label {
+            color: #707b8e;
+            font-size: 12px;
+        }
+
+        .timer-value {
+            margin-top: 5px;
+            font-size: 24px;
+            font-weight: 750;
+            color: #2458db;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .progress-track {
+            height: 6px;
+            margin-top: 12px;
+            border-radius: 20px;
+            background: #edf0f5;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            border-radius: 20px;
+            background: #2458db;
+            transition: width .3s linear;
+        }
+
+        .verification {
+            display: none;
+            margin-top: 20px;
+            padding: 21px 15px;
+            border: 1px solid #e7ecf5;
+            border-radius: 14px;
+            background: #f8faff;
+        }
+
+        .verification.visible {
+            display: block;
+            animation: fadeIn .35s ease;
+        }
+
+        .loader {
+            width: 39px;
+            height: 39px;
+            margin: 0 auto 13px;
+            border: 3px solid #dce5fb;
+            border-top-color: #2458db;
+            border-radius: 50%;
+            animation: spin .8s linear infinite;
+        }
+
+        .verification-title {
+            font-size: 14px;
+            font-weight: 750;
+        }
+
+        .verification-description {
+            margin-top: 6px;
+            color: #7b8699;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .result-panel {
+            display: none;
+            padding: 25px 15px;
+            text-align: center;
+            border-radius: 14px;
+            background: #f8faff;
+        }
+
+        .result-panel.visible {
+            display: block;
+            animation: fadeIn .35s ease;
+        }
+
+        .result-icon {
+            width: 55px;
+            height: 55px;
+            margin: 0 auto 13px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: #e7f8ee;
+            color: #16834e;
+            font-size: 27px;
+        }
+
+        .result-panel.failed .result-icon {
+            background: #fff0ef;
+            color: #c0392b;
+        }
+
+        .result-title {
+            font-size: 18px;
+            font-weight: 750;
+        }
+
+        .result-description {
+            margin-top: 7px;
+            color: #7b8699;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .back-button {
+            margin-top: 17px;
+            padding: 10px 15px;
+            border: 1px solid #dce2ed;
+            border-radius: 9px;
+            background: white;
+            color: #44516a;
+            font-weight: 650;
+            cursor: pointer;
+        }
+
+        .footer {
+            padding: 15px;
+            border-top: 1px solid #edf0f5;
+            color: #9aa3b2;
+            font-size: 11px;
+            text-align: center;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(7px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 420px) {
+            body {
+                padding: 12px;
+                align-items: flex-start;
+            }
+
+            .header {
+                padding: 21px 20px;
+            }
+
+            .content {
+                padding: 22px 20px 25px;
+            }
+
+            .qr-container {
+                width: 205px;
+                height: 205px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<div class="container" style="max-width: 450px;">
+<div class="checkout">
 
-    <div class="card">
+    <div class="header">
+        <div class="brand">
+            <div class="brand-mark">N</div>
+            <span>NBD Payments</span>
+        </div>
+        <div class="secure-label">Secure checkout experience</div>
+    </div>
 
-        <h1>NBD Payments</h1>
+    <div class="content">
 
-        <p class="small">
-            Secure Synthetic Card Checkout
-        </p>
+        <div id="checkoutContent">
 
-        <!-- Merchant and payment information -->
+            <div class="merchant-label">You're paying to</div>
+            <div class="merchant-name" id="merchantName">Loading merchant...</div>
 
-        <div id="checkoutDetails" class="card">
+            <div class="amount-box">
+                <div class="amount-label">Total amount</div>
+                <div class="amount" id="checkoutAmount">₹0.00</div>
+            </div>
 
-            <p>
-                <strong>Merchant:</strong>
-                <span id="merchantName">Loading...</span>
-            </p>
+            <div id="methodSection" class="hidden">
+                <div class="section-title">Select your payment method</div>
 
-            <h2 id="checkoutAmount">₹0.00</h2>
+                <div class="method-list">
+                    <button type="button"
+                            class="method-option active"
+                            id="cardMethodButton">
+                        <span class="method-icon">💳</span>
+                        <span class="method-name">Card</span>
+                        <span class="method-description">Credit or debit card</span>
+                    </button>
 
-            <p class="small">
-                Currency: INR
-            </p>
+                    <button type="button"
+                            class="method-option"
+                            id="upiMethodButton">
+                        <span class="method-icon">📱</span>
+                        <span class="method-name">UPI</span>
+                        <span class="method-description">Scan QR code</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- CARD PAYMENT -->
+
+            <div id="cardPanel">
+
+                <div class="section-title">Card details</div>
+
+                <form id="cardForm">
+
+                    <div class="field">
+                        <label for="cardNumber">Card number</label>
+                        <input id="cardNumber"
+                               type="text"
+                               inputmode="numeric"
+                               pattern="[0-9]{16}"
+                               autocomplete="cc-number"
+                               placeholder="Enter card number"
+                               maxlength="16"
+                               minlength="16"
+                               >
+                    </div>
+
+                    <div class="field-row">
+
+                        <div class="field">
+                            <label for="expiry">Expiry</label>
+                            <input id="expiry"
+                                   type="text"
+                                   maxlength="5"
+                                   minlength="5"
+                                   autocomplete="cc-exp"
+                                   placeholder="MM/YY"
+                                   >
+                        </div>
+
+                        <div class="field">
+                            <label for="cvv">CVV</label>
+                            <input id="cvv"
+                                   type="password"
+                                   inputmode="numeric"
+                                   maxlength="3"
+                                   minlength="3"
+                                   autocomplete="cc-csc"
+                                   placeholder="CVV"
+                                   >
+                        </div>
+
+                    </div>
+
+                    <button type="submit"
+                            class="primary-button"
+                            id="payButton">
+                        Pay securely
+                    </button>
+
+                </form>
+
+                <div id="paymentMessage" class="message"></div>
+
+            </div>
+
+            <!-- UPI PAYMENT -->
+
+            <div id="upiPanel" class="upi-panel">
+
+                <div id="upiSetup">
+
+                    <div class="field" style="text-align:left;">
+                        <label for="selectedOutcome">
+                            Select your response
+                        </label>
+
+                        <select id="selectedOutcome">
+                            <option value="SUCCESS">Simulate successful payment</option>
+                            <option value="UPI_INSUFFICIENT_BALANCE">Insufficient balance</option>
+                            <option value="UPI_BANK_DECLINED">Bank declined</option>
+                            <option value="UPI_APP_UNAVAILABLE">UPI app unavailable</option>
+                            <option value="UPI_LIMIT_EXCEEDED">Transaction limit exceeded</option>
+                            <option value="UPI_TECHNICAL_ERROR">Technical error</option>
+                        </select>
+                    </div>
+
+                    <button type="button"
+                            class="primary-button"
+                            id="generateQrButton">
+                        Generate UPI QR
+                    </button>
+
+                </div>
+
+                <div id="upiSession" class="hidden">
+
+                    <div class="qr-card">
+
+                        <div class="qr-heading">
+                            Scan using any UPI app
+                        </div>
+
+                        <div class="qr-container" id="qrContainer">
+                            <div class="qr-fallback">Generating QR code...</div>
+                        </div>
+
+                        <div class="qr-amount" id="upiAmount">₹0.00</div>
+                        <div class="qr-merchant" id="upiMerchant"></div>
+
+                    </div>
+
+                    <div class="timer-area" id="timerArea">
+
+                        <div class="timer-label" id="timerLabel">
+                            QR code expires in
+                        </div>
+
+                        <div class="timer-value" id="timerValue">10s</div>
+
+                        <div class="progress-track">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+
+                    </div>
+
+                    <div class="verification" id="verificationPanel">
+                        <div class="loader"></div>
+
+                        <div class="verification-title">
+                            Verifying payment
+                        </div>
+
+                        <div class="verification-description">
+                            Please wait while NBD Payments processes the
+                            simulated transaction.
+                        </div>
+                    </div>
+
+                    <div class="result-panel" id="upiResult">
+
+                        <div class="result-icon" id="resultIcon">✓</div>
+
+                        <div class="result-title" id="resultTitle">
+                            Payment successful
+                        </div>
+
+                        <div class="result-description" id="resultDescription">
+                            Your payment has been processed.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div id="upiMessage" class="message"></div>
+
+            </div>
 
         </div>
 
-        <!-- Card payment form -->
+        <div id="checkoutClosed" class="hidden">
+            <div class="result-panel visible">
+                <div class="result-icon">✓</div>
+                <div class="result-title">Checkout completed</div>
+                <div class="result-description">
+                    You can close this window.
+                </div>
+            </div>
+        </div>
 
-        <form id="paymentForm">
+    </div>
 
-            <label for="cardNumber">Card Number</label>
-
-            <input
-                id="cardNumber"
-                type="text"
-                placeholder="16-digit card number"
-                inputmode="numeric"
-                autocomplete="cc-number"
-                maxlength="16"
-                pattern="[0-9]{16}"
-            >
-
-            <label for="expiry">Expiry Date</label>
-
-            <input
-                id="expiry"
-                type="text"
-                placeholder="MM/YY"
-                autocomplete="cc-exp"
-                maxlength="5"
-            >
-
-            <label for="cvv">CVV</label>
-
-            <input
-                id="cvv"
-                type="password"
-                placeholder="CVV"
-                inputmode="numeric"
-                autocomplete="cc-csc"
-                maxlength="3"
-                pattern="[0-9]{3}"
-            >
-
-            <button id="payButton" type="submit">
-                Pay Now
-            </button>
-
-        </form>
-
-        <!-- Payment result -->
-
-        <div
-            id="paymentMessage"
-            class="message"
-            role="status"
-            aria-live="polite"
-        ></div>
-    
-    <p>© Powered by NBD Payments</p>
+    <div class="footer">
+        Powered by NBD Payments
     </div>
 
 </div>
 
 <script src="/js/app.js"></script>
 
+<!-- QRCode.js is used only to render the UPI intent as a QR image. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
 <script>
+    const checkoutToken = new URLSearchParams(window.location.search)
+        .get("token");
 
-const checkoutToken =
-    new URLSearchParams(window.location.search).get("token");
+    let paymentCompleted = false;
+    let paymentClosed = false;
+    let trustedReturnUrl = null;
+    let checkoutDetails = null;
+    let selectedMethod = "CARD";
+    let upiPolling = false;
+    let upiSessionData = null;
 
-const paymentForm =
-    document.getElementById("paymentForm");
+    const cardForm = document.getElementById("cardForm");
+    const cardPanel = document.getElementById("cardPanel");
+    const upiPanel = document.getElementById("upiPanel");
+    const methodSection = document.getElementById("methodSection");
 
-const payButton =
-    document.getElementById("payButton");
+    const payButton = document.getElementById("payButton");
+    const generateQrButton = document.getElementById("generateQrButton");
 
-const attemptSection =
-    document.getElementById("attemptSection");
-
-let paymentCompleted = false;
-let paymentClosed = false;
-
-// CHANGE: Store the trusted return URL received from checkout details API.
-let trustedReturnUrl = null;
-
-
-// Disable payment form permanently
-
-function closePaymentForm() {
-
-    paymentClosed = true;
-
-    paymentForm.classList.add("hidden");
-
-    payButton.disabled = true;
-
-}
-
-// CHANGE: Redirect only after confirmed successful payment.
-// The return URL is supplied by the backend checkout details response.
-function redirectToMerchant(paymentId) {
-
-    if (!trustedReturnUrl) {
-        return false;
+    function setMessage(elementId, message, type = "error") {
+        const element = document.getElementById(elementId);
+        element.textContent = message;
+        element.className = "message " + type;
     }
 
-    try {
-
-        const returnUrl = new URL(trustedReturnUrl);
-
-        // Add the confirmed NBD payment ID to the merchant return URL.
-        returnUrl.searchParams.set("paymentId", paymentId);
-
-        window.location.assign(returnUrl.toString());
-
-        return true;
-
-    } catch (error) {
-
-        console.error("Invalid trusted return URL:", error);
-
-        return false;
-
+    function clearMessage(elementId) {
+        const element = document.getElementById(elementId);
+        element.textContent = "";
+        element.className = "message";
     }
 
-}
-
-
-// Process payment submission
-
-paymentForm.addEventListener("submit", async (event) => {
-
-    event.preventDefault();
-
-    if (paymentCompleted || paymentClosed) {
-        return;
+    function closePaymentForm() {
+        paymentClosed = true;
+        cardForm.querySelectorAll("input").forEach(input => {
+            input.disabled = true;
+        });
+        payButton.disabled = true;
     }
 
-    if (!checkoutToken || checkoutToken === "undefined") {
+    function redirectToMerchant(paymentId) {
+        if (!trustedReturnUrl) {
+            return;
+        }
 
-        showMessage(
-            "paymentMessage",
-            "Invalid checkout link.",
-            false
-        );
-
-        return;
+        try {
+            const returnUrl = new URL(trustedReturnUrl);
+            returnUrl.searchParams.set("paymentId", paymentId);
+            window.location.href = returnUrl.toString();
+        } catch (error) {
+            console.error("Invalid merchant return URL", error);
+        }
     }
 
-    const cardNumber =
-        document.getElementById("cardNumber").value.trim();
+    function showCheckoutError(message) {
+        document.getElementById("checkoutContent").classList.add("hidden");
+        document.getElementById("checkoutClosed").classList.remove("hidden");
 
-    const expiry =
-        document.getElementById("expiry").value.trim();
+        const result = document.querySelector("#checkoutClosed .result-panel");
+        result.classList.add("failed");
+        result.querySelector(".result-icon").textContent = "!";
+        result.querySelector(".result-title").textContent = "Unable to load checkout";
+        result.querySelector(".result-description").textContent = message;
+    }
 
-    const cvv =
-        document.getElementById("cvv").value.trim();
+    function selectPaymentMethod(method) {
+        if (paymentClosed || paymentCompleted || upiSessionData) {
+            return;
+        }
 
-    payButton.disabled = true;
-    payButton.textContent = "Processing...";
+        selectedMethod = method;
 
-    try {
+        const cardButton = document.getElementById("cardMethodButton");
+        const upiButton = document.getElementById("upiMethodButton");
 
-        const result = await api(
-            `/api/v1/payments/checkout/${encodeURIComponent(checkoutToken)}/pay`,
-            {
-                method: "POST",
+        cardButton.classList.toggle("active", method === "CARD");
+        upiButton.classList.toggle("active", method === "UPI");
 
-                body: JSON.stringify({
-                    cardNumber: cardNumber,
-                    expiry: expiry,
-                    cvv: cvv
-                })
+        cardPanel.classList.toggle("hidden", method !== "CARD");
+        upiPanel.classList.toggle("visible", method === "UPI");
+    }
+
+    async function loadCheckoutDetails() {
+        if (!checkoutToken) {
+            showCheckoutError("Missing checkout token.");
+            return;
+        }
+
+        try {
+            checkoutDetails = await api(
+                `/api/v1/payments/checkout/${encodeURIComponent(checkoutToken)}`
+            );
+
+            trustedReturnUrl = checkoutDetails.returnUrl || null;
+
+            document.getElementById("merchantName").textContent =
+                checkoutDetails.merchantName || "Merchant";
+
+            document.getElementById("checkoutAmount").textContent =
+                formatAmount(checkoutDetails.amountPaise);
+
+            const methods = checkoutDetails.paymentMethods || ["CARD"];
+
+            const hasCard = methods.includes("CARD");
+            const hasUpi = methods.includes("UPI");
+
+            if (hasCard && hasUpi) {
+                methodSection.classList.remove("hidden");
+                selectPaymentMethod("CARD");
+            } else if (hasUpi) {
+                methodSection.classList.add("hidden");
+                cardPanel.classList.add("hidden");
+                upiPanel.classList.add("visible");
+                selectedMethod = "UPI";
+            } else if (hasCard) {
+                methodSection.classList.add("hidden");
+                selectedMethod = "CARD";
+            } else {
+                showCheckoutError("No supported payment method is available.");
             }
-        );
 
-        // Successful payment
+        } catch (error) {
+            showCheckoutError(error.message || "Unable to load checkout details.");
+        }
+    }
 
-        if (
-            result.status === "SUCCESS" &&
-            result.attemptStatus === "SUCCESS"
-        ) {
+    // CARD PAYMENT — existing backend flow preserved.
 
+    cardForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        if (paymentClosed || paymentCompleted || selectedMethod !== "CARD") {
+            return;
+        }
+
+        clearMessage("paymentMessage");
+        payButton.disabled = true;
+        payButton.textContent = "Processing...";
+
+        const cardNumber = document.getElementById("cardNumber").value.trim();
+        const expiry = document.getElementById("expiry").value.trim();
+        const cvv = document.getElementById("cvv").value.trim();
+
+        try {
+            const result = await api(
+                `/api/v1/payments/checkout/${encodeURIComponent(checkoutToken)}/pay`,
+                {
+                    method: "POST",
+                    body: JSON.stringify({
+                        cardNumber,
+                        expiry,
+                        cvv
+                    })
+                }
+            );
+
+            if (result.status === "SUCCESS") {
             paymentCompleted = true;
-
-            paymentForm.reset();
-
             closePaymentForm();
 
-            showMessage(
-                "paymentMessage",
-                "Payment successful! Payment ID: " +
-                result.paymentId
-            );
+            if (trustedReturnUrl) {
+                payButton.textContent = "Redirecting...";
 
-            // CHANGE: Return customer to Throttlein after confirmed success.
-            // If no return URL exists, preserve the existing success screen.
-            if (trustedReturnUrl && result.paymentId) {
+                setMessage(
+                    "paymentMessage",
+                    "Payment successful. Redirecting...",
+                    "success"
+                );
 
-                redirectToMerchant(result.paymentId);
+                setTimeout(() => redirectToMerchant(result.paymentId), 1500);
+            } else {
+                payButton.textContent = "Payment successful";
 
+                setMessage(
+                    "paymentMessage",
+                    "Payment successful. Your payment has been completed.",
+                    "success"
+                );
             }
 
             return;
         }
 
-        // Five failed attempts
+            if (result.status === "FAILED" || result.attemptsRemaining === 0) {
+                paymentCompleted = true;
+                closePaymentForm();
 
-        // Payment permanently failed
+                setMessage(
+                    "paymentMessage",
+                    result.message || "Payment failed.",
+                    "error"
+                );
 
-        if (
-            result.status === "FAILED" ||
-            result.attemptsRemaining === 0
-        ) {
-
-            paymentForm.reset();
-
-            closePaymentForm();
-
-            showMessage(
-                "paymentMessage",
-                result.message ||
-                "Maximum payment attempts reached.",
-                false
-            );
-
-            // Return customer to the merchant after terminal failure.
-            if (trustedReturnUrl && result.paymentId) {
-                redirectToMerchant(result.paymentId);
+                setTimeout(() => redirectToMerchant(result.paymentId), 1800);
+                return;
             }
 
+            setMessage(
+                "paymentMessage",
+                result.message || result.errorCode || "Payment failed. Please try again.",
+                "error"
+            );
+
+        } catch (error) {
+            setMessage("paymentMessage", error.message, "error");
+        } finally {
+            document.getElementById("cardNumber").value = "";
+            document.getElementById("expiry").value = "";
+            document.getElementById("cvv").value = "";
+
+            if (!paymentClosed) {
+                payButton.disabled = false;
+                payButton.textContent = "Pay securely";
+            }
+        }
+    });
+
+    // UPI SIMULATOR
+
+    async function createUpiSession() {
+        if (paymentClosed || paymentCompleted || upiSessionData) {
             return;
         }
 
-        // Failed attempt but payment intent remains active
+        clearMessage("upiMessage");
 
-        paymentForm.reset();
+        generateQrButton.disabled = true;
+        generateQrButton.textContent = "Creating session...";
 
-        showMessage(
-            "paymentMessage",
-            result.message,
-            false
-        );
+        try {
+            const result = await api(
+                `/api/v1/payments/checkout/${encodeURIComponent(checkoutToken)}/upi-sessions`,
+                {
+                    method: "POST",
+                    body: JSON.stringify({
+                        selectedOutcome: document.getElementById("selectedOutcome").value
+                    })
+                }
+            );
 
-        document.getElementById("cardNumber").focus();
+            upiSessionData = result;
 
-    } catch (error) {
+            document.getElementById("upiSetup").classList.add("hidden");
+            document.getElementById("upiSession").classList.remove("hidden");
 
-        // Clear sensitive card inputs
+            document.getElementById("upiAmount").textContent =
+                formatAmount(result.amountPaise);
 
-        paymentForm.reset();
+            document.getElementById("upiMerchant").textContent =
+                checkoutDetails.merchantName || "Merchant";
 
-        showMessage(
-            "paymentMessage",
-            error.message ||
-            "Unable to process payment. Please try again.",
-            false
-        );
+            renderUpiQr(result);
+            startUpiSession(result);
 
-    } finally {
+        } catch (error) {
+            setMessage("upiMessage", error.message || "Unable to create UPI session.");
+            generateQrButton.disabled = false;
+            generateQrButton.textContent = "Generate UPI QR";
+        }
+    }
 
-        if (!paymentCompleted && !paymentClosed) {
+    function renderUpiQr(session) {
+        const container = document.getElementById("qrContainer");
+        container.innerHTML = "";
 
-            payButton.disabled = false;
-            payButton.textContent = "Pay Now";
+        /*
+         * This is intentionally an invalid VPA.
+         * The QR carries the requested amount and merchant information,
+         * but cannot collect a real payment.
+         */
+        const invalidVpa = "nbd-demo-invalid@invalid";
 
+        const amount = (Number(session.amountPaise) / 100).toFixed(2);
+
+        const upiParams = new URLSearchParams({
+            pa: invalidVpa,
+            pn: checkoutDetails.merchantName || "NBD Payments",
+            am: amount,
+            cu: "INR",
+            tn: `NBD Simulator ${session.sessionId}`,
+            tr: session.sessionId
+        });
+
+        const upiUri = `upi://pay?${upiParams.toString()}`;
+
+        if (typeof QRCode === "undefined") {
+            container.innerHTML =
+                '<div class="qr-fallback">QR generator unavailable. Please refresh and try again.</div>';
+            return;
         }
 
+        new QRCode(container, {
+            text: upiUri,
+            width: 200,
+            height: 200,
+            colorDark: "#101828",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M
+        });
     }
 
-});
+    function startUpiSession(session) {
+        const qrExpiresAt = Date.parse(session.qrExpiresAt);
+        const completesAt = Date.parse(session.completesAt);
 
+        if (!Number.isFinite(qrExpiresAt) || !Number.isFinite(completesAt)) {
+            setMessage("upiMessage", "Invalid session timing received from server.");
+            return;
+        }
 
-// Load checkout details
+        const timerLabel = document.getElementById("timerLabel");
+        const timerValue = document.getElementById("timerValue");
+        const progressFill = document.getElementById("progressFill");
+        const verificationPanel = document.getElementById("verificationPanel");
+        const qrContainer = document.getElementById("qrContainer");
 
-async function loadCheckoutDetails() {
+        function updateVisualTimer() {
+            const now = Date.now();
 
-    if (!checkoutToken || checkoutToken === "undefined") {
+            if (now < qrExpiresAt) {
+                const remaining = Math.ceil((qrExpiresAt - now) / 1000);
+                const elapsed = Math.max(0, now - Date.parse(session.createdAt || new Date().toISOString()));
+                const percentage = Math.min(100, Math.max(0, (elapsed / 10000) * 100));
 
-        showMessage(
-            "paymentMessage",
-            "Invalid checkout link.",
-            false
-        );
+                timerLabel.textContent = "QR code expires in";
+                timerValue.textContent = `${remaining}s`;
+                progressFill.style.width = `${percentage}%`;
 
-        closePaymentForm();
+                return;
+            }
 
-        return;
+            if (now < completesAt) {
+                const remaining = Math.ceil((completesAt - now) / 1000);
+                const verificationElapsed = now - qrExpiresAt;
+                const percentage = Math.min(100, Math.max(0, (verificationElapsed / 5000) * 100));
+
+                timerLabel.textContent = "Payment verification";
+                timerValue.textContent = `${remaining}s`;
+                progressFill.style.width = `${percentage}%`;
+
+                verificationPanel.classList.add("visible");
+                qrContainer.classList.add("hidden");
+
+                return;
+            }
+
+            timerLabel.textContent = "Finalizing transaction";
+            timerValue.textContent = "Please wait";
+            progressFill.style.width = "100%";
+
+            verificationPanel.classList.add("visible");
+            qrContainer.classList.add("hidden");
+        }
+
+        updateVisualTimer();
+
+        const visualTimer = setInterval(() => {
+            updateVisualTimer();
+
+            if (paymentCompleted) {
+                clearInterval(visualTimer);
+            }
+        }, 200);
+
+        pollUpiSession(session.sessionId);
     }
 
-    try {
+    async function pollUpiSession(sessionId) {
+        if (upiPolling) {
+            return;
+        }
 
-        const details = await api(
-            `/api/v1/payments/checkout/${encodeURIComponent(checkoutToken)}`
-        );
+        upiPolling = true;
 
-        document.getElementById("merchantName").textContent =
-            details.merchantName;
+        const statusUrl =
+            `/api/v1/payments/upi-sessions/${encodeURIComponent(sessionId)}`;
 
-        document.getElementById("checkoutAmount").textContent =
-            formatAmount(details.amountPaise);
+        async function poll() {
+            if (paymentCompleted || paymentClosed) {
+                upiPolling = false;
+                return;
+            }
 
-        // CHANGE: Capture the backend-validated return URL.
-        // Never take the redirect destination directly from browser parameters.
-        trustedReturnUrl = details.returnUrl || null;
+            try {
+                const result = await api(statusUrl);
 
-    } catch (error) {
+                if (result.status === "SUCCESS") {
+                    upiPolling = false;
+                    showUpiResult(true, null);
+                    return;
+                }
 
-        showMessage(
-            "paymentMessage",
-            error.message,
-            false
-        );
+                if (result.status === "FAILED") {
+                    upiPolling = false;
+                    showUpiResult(false, result.errorCode);
+                    return;
+                }
 
-        closePaymentForm();
+            } catch (error) {
+                console.error("UPI status check failed:", error);
+            }
+
+            setTimeout(poll, 700);
+        }
+
+        poll();
     }
-}
 
+    function showUpiResult(success, errorCode) {
+        paymentCompleted = true;
 
-// Initialize checkout
+        document.getElementById("timerArea").classList.add("hidden");
+        document.getElementById("verificationPanel").classList.add("hidden");
+        document.getElementById("qrContainer").classList.add("hidden");
 
-loadCheckoutDetails();
+        const resultPanel = document.getElementById("upiResult");
+        resultPanel.classList.add("visible");
+        resultPanel.classList.toggle("failed", !success);
 
+        document.getElementById("resultIcon").textContent =
+            success ? "✓" : "!";
+
+        document.getElementById("resultTitle").textContent =
+            success ? "Payment successful" : "Payment failed";
+
+        document.getElementById("resultDescription").textContent =
+            success
+                ? "The simulated payment has been successfully processed."
+                : getUpiFailureMessage(errorCode);
+
+        const returnButton = document.getElementById("returnButton");
+
+        if (success && trustedReturnUrl) {
+            setTimeout(() => {
+                redirectToMerchant(checkoutDetails.paymentId);
+            }, 1800);
+        } else {
+            returnButton.classList.remove("hidden");
+        }
+    }
+
+    function getUpiFailureMessage(errorCode) {
+        const messages = {
+            UPI_INSUFFICIENT_BALANCE: "Insufficient UPI account balance.",
+            UPI_BANK_DECLINED: "The simulated bank transaction was declined.",
+            UPI_APP_UNAVAILABLE: "The simulated UPI service is unavailable.",
+            UPI_LIMIT_EXCEEDED: "The simulated transaction limit was exceeded.",
+            UPI_TECHNICAL_ERROR: "The simulated transaction could not be processed."
+        };
+
+        return messages[errorCode] || "The simulated UPI transaction failed.";
+    }
+
+    document.getElementById("cardMethodButton")
+        .addEventListener("click", () => selectPaymentMethod("CARD"));
+
+    document.getElementById("upiMethodButton")
+        .addEventListener("click", () => selectPaymentMethod("UPI"));
+
+    generateQrButton.addEventListener("click", createUpiSession);
+
+    loadCheckoutDetails();
 </script>
 
 </body>
-
 </html>

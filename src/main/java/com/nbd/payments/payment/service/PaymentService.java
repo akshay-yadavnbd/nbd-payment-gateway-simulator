@@ -1,15 +1,17 @@
-
 package com.nbd.payments.payment.service;
 
 import com.nbd.payments.merchant.entity.Merchant;
 import com.nbd.payments.payment.dto.CardPaymentRequest;
 import com.nbd.payments.payment.dto.PaymentResponse;
+import com.nbd.payments.payment.dto.UpiSessionStatusResponse;
 import com.nbd.payments.payment.entity.Payment;
 import com.nbd.payments.payment.repository.PaymentRepository;
 import com.nbd.payments.payment.repository.PaymentAttemptRepository;
 import com.nbd.payments.payment.entity.PaymentAttempt;
 import com.nbd.payments.payment.dto.CardPaymentResponse;
 import com.nbd.payments.payment.dto.MerchantPaymentStatusResponse;
+import com.nbd.payments.payment.entity.UpiSession;
+import com.nbd.payments.payment.repository.UpiSessionRepository;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -28,6 +30,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.Objects;
+import java.util.Set;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 
 @Service
 public class PaymentService {
@@ -37,17 +43,23 @@ public class PaymentService {
     private final PaymentScenarioSimulator simulator;
     private final PaymentAttemptRepository paymentAttemptRepository;
     private final TransactionTemplate transactionTemplate;
+    private final UpiSessionRepository upiSessionRepository;
+    private final UpiScenarioSimulator upiScenarioSimulator;
     
         public PaymentService(
                 PaymentRepository paymentRepository,
                 PaymentScenarioSimulator simulator,
                 PaymentAttemptRepository paymentAttemptRepository,
-                TransactionTemplate transactionTemplate
+                TransactionTemplate transactionTemplate,
+                UpiSessionRepository upiSessionRepository,
+                UpiScenarioSimulator upiScenarioSimulator
         ) {
                 this.paymentRepository = paymentRepository;
                 this.simulator = simulator;
                 this.paymentAttemptRepository = paymentAttemptRepository;
                 this.transactionTemplate = transactionTemplate;
+                this.upiSessionRepository = upiSessionRepository;
+                this.upiScenarioSimulator = upiScenarioSimulator;
 
                 this.transactionTemplate.setPropagationBehavior(
                         org.springframework.transaction.TransactionDefinition.PROPAGATION_REQUIRES_NEW
@@ -58,7 +70,7 @@ public class PaymentService {
                 return "ATT-" +
                         UUID.randomUUID()
                                 .toString()
-                                .replace("_", "")
+                                .replace("-", "")
                                 .toUpperCase();
         }
 
@@ -67,7 +79,8 @@ public class PaymentService {
                 Merchant merchant,
                 Long amountPaise,
                 String idempotencyKey,
-                String returnUrl
+                String returnUrl,
+                List<String> paymentMethods
         ) {
 
                 if (merchant == null || !"ACTIVE".equals(merchant.getStatus())) {
@@ -75,6 +88,7 @@ public class PaymentService {
                         "Merchant is not active"
                 );
                 }
+                validatePaymentMethods(paymentMethods);
                 String effectiveReturnUrl = resolveReturnUrl(merchant, returnUrl);
 
                 if (amountPaise == null || amountPaise < 100L) {
@@ -117,6 +131,16 @@ public class PaymentService {
                         );
                 }
 
+                if (!payment.getAllowedPaymentMethods().equals(
+                        normalizePaymentMethods(paymentMethods)
+                )) {
+                        throw new ResponseStatusException(
+                                HttpStatus.CONFLICT,
+                                "Idempotency key was already used with different payment method"
+                        );
+                        
+                }
+
                 return PaymentResponse.from(payment);
                 }
 
@@ -145,20 +169,70 @@ public class PaymentService {
                         );
 
                         payment.setIdempotencyKey(idempotencyKey);
-                        payment.setReturnUrl(effectiveReturnUrl);           
+                        payment.setReturnUrl(effectiveReturnUrl); 
+                        payment.setAllowedPaymentMethods(
+                                normalizePaymentMethods(paymentMethods)
+                        );    
+                              
                         Payment savedPayment = 
                                         paymentRepository.saveAndFlush(payment);
                         return PaymentResponse.from(savedPayment);
                         });
+
                 }catch (DataIntegrityViolationException exception){
                         return findExistingPayment(
                                                 merchant.getId(), 
                                                 idempotencyKey, 
                                                 amountPaise,
-                                                effectiveReturnUrl
+                                                effectiveReturnUrl,
+                                                paymentMethods
                                         );
                 }
 
+        }
+
+        private void validatePaymentMethods(List<String> paymentMethods) {
+
+                Set<String> allowedMethods = Set.of("CARD", "UPI");
+
+                if (paymentMethods == null || paymentMethods.isEmpty()) {
+                        throw new ResponseStatusException(
+                                HttpStatus.BAD_REQUEST,
+                                "At least one payment method is required"
+                        );
+                }
+
+                if (paymentMethods.stream().anyMatch(
+                        method -> method == null || !allowedMethods.contains(method)
+                )) {
+                        throw new ResponseStatusException(
+                                HttpStatus.BAD_REQUEST,
+                                "Supported payment methods are CARD and UPI"
+                        );
+                }
+
+                if (paymentMethods.size() != paymentMethods.stream().distinct().count()) {
+                        throw new ResponseStatusException(
+                                HttpStatus.BAD_REQUEST,
+                                "Duplicate payment methods are not allowed"
+                        );
+                }
+        }
+
+        private List<String> normalizePaymentMethods(List<String> paymentMethods) {
+
+        boolean cardEnabled = paymentMethods.contains("CARD");
+        boolean upiEnabled = paymentMethods.contains("UPI");
+
+        if (cardEnabled && upiEnabled) {
+                return List.of("CARD", "UPI");
+        }
+
+        if (upiEnabled) {
+                return List.of("UPI");
+        }
+
+        return List.of("CARD");
         }
 
         //Updated this method from PaymentResponse to CardPaymentResponse
@@ -201,6 +275,22 @@ public class PaymentService {
                 );
         }
 
+        if (!payment.getAllowedPaymentMethods().contains("CARD")) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Card payments are not enabled for this payment"
+                );
+        }
+
+        if (payment.getPaymentMethod() != null
+                && !"CARD".equals(payment.getPaymentMethod())) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "A different payment method has already been selected"
+                );
+        }
+
         long existingAttempts =
                 paymentAttemptRepository.countByPayment(payment);
 
@@ -210,6 +300,8 @@ public class PaymentService {
                         "Maximum payment attempts reached"
                 );
         }
+
+        payment.setPaymentMethod("CARD");
 
         short attemptNumber = (short) (existingAttempts + 1);
 
@@ -375,6 +467,7 @@ public class PaymentService {
                 checkoutDetails.put("merchantName", payment.getMerchant().getBusinessName());
                 checkoutDetails.put("amountPaise", payment.getAmountPaise());
                 checkoutDetails.put("currency", payment.getCurrency());
+                checkoutDetails.put("paymentMethods", payment.getAllowedPaymentMethods());
                 checkoutDetails.put("paymentId", payment.getPaymentId());
                 checkoutDetails.put("attemptsUsed", attemptsUsed);
                 checkoutDetails.put("attemptsRemaining", Math.max(0, 5 - attemptsUsed));
@@ -390,7 +483,8 @@ public class PaymentService {
                 Long merchantId,
                 String idempotencyKey,
                 Long amountPaise,
-                String effectiveReturnUrl
+                String effectiveReturnUrl,
+                List<String> paymentMethods
         ){
                 Payment payment = paymentRepository
                         .findByMerchant_IdAndIdempotencyKey(
@@ -417,6 +511,16 @@ public class PaymentService {
                         "Idempotency key was already used with a different return URL"
                 );
                 }
+
+                if (!payment.getAllowedPaymentMethods().equals(
+                        normalizePaymentMethods(paymentMethods))) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Idempotency key was already used with different payment methods"
+                );
+                }
+
                 return PaymentResponse.from(payment);
         }
         @Transactional(readOnly = true)
@@ -479,6 +583,159 @@ public class PaymentService {
         }
 
         return requested;
+        }
+
+        //UPI payment method 
+
+        @Transactional
+        public Map<String, Object> createUpiSession(
+                String checkoutToken,
+                String selectedOutcome
+        ) {
+
+        Payment payment = paymentRepository
+                .findWithLockByCheckoutToken(checkoutToken)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Checkout not found"
+                ));
+
+        if (!"PENDING".equals(payment.getStatus())) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Payment is no longer available"
+                );
+        }
+
+        OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
+
+        if (payment.getCreatedAt().isBefore(now.minusMinutes(15))) {
+                throw new ResponseStatusException(
+                        HttpStatus.GONE,
+                        "Checkout expired"
+                );
+        }
+
+        if (!"ACTIVE".equals(payment.getMerchant().getStatus())) {
+                throw new ResponseStatusException(
+                        HttpStatus.FORBIDDEN,
+                        "Merchant is not active"
+                );
+        }
+
+        if (!payment.getAllowedPaymentMethods().contains("UPI")) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "UPI payments are not enabled for this payment"
+                );
+        }
+
+        if (payment.getPaymentMethod() != null) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "A payment method has already been selected"
+                );
+        }
+
+        if (upiSessionRepository.findByPayment_Id(payment.getId()).isPresent()) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "UPI session has already been created for this payment"
+                );
+        }
+
+        if (!upiScenarioSimulator.isSupported(selectedOutcome)) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Unsupported UPI payment outcome"
+                );
+        }
+
+        String simulatedOutcome =
+                upiScenarioSimulator.simulatedOutcomeFor(selectedOutcome);
+
+        String errorCode =
+                upiScenarioSimulator.errorCodeFor(selectedOutcome);
+
+        String sessionId = "UPI-" +
+                UUID.randomUUID()
+                        .toString()
+                        .replace("-", "")
+                        .toUpperCase();
+
+        byte[] tokenBytes = new byte[32];
+        secureRandom.nextBytes(tokenBytes);
+
+        String rawToken = HexFormat.of().formatHex(tokenBytes);
+
+        String tokenHash;
+
+        try {
+                MessageDigest digest = MessageDigest.getInstance("SHA-256");
+
+                tokenHash = HexFormat.of().formatHex(
+                        digest.digest(rawToken.getBytes(StandardCharsets.UTF_8))
+                );
+
+        } catch (NoSuchAlgorithmException exception) {
+                throw new IllegalStateException(
+                        "SHA-256 algorithm is unavailable",
+                        exception
+                );
+        }
+
+        OffsetDateTime qrExpiresAt = now.plusSeconds(10);
+        OffsetDateTime completesAt = now.plusSeconds(15);
+
+        UpiSession upiSession = new UpiSession(
+                sessionId,
+                payment,
+                tokenHash,
+                simulatedOutcome,
+                errorCode,
+                now,
+                qrExpiresAt,
+                completesAt
+        );
+
+        payment.setPaymentMethod("UPI");
+
+        paymentRepository.saveAndFlush(payment);
+
+        UpiSession savedSession =
+                upiSessionRepository.saveAndFlush(upiSession);
+
+        Map<String, Object> response = new HashMap<>();
+
+        response.put("sessionId", savedSession.getSessionId());
+        response.put("qrToken", rawToken);
+        response.put("amountPaise", payment.getAmountPaise());
+        response.put("currency", payment.getCurrency());
+        response.put("status", savedSession.getStatus());
+        response.put("qrExpiresAt", savedSession.getQrExpiresAt());
+        response.put("completesAt", savedSession.getCompletesAt());
+
+        return response;
+        }
+
+        @Transactional(readOnly = true)
+        public UpiSessionStatusResponse getUpiSessionStatus(String sessionId) {
+
+        UpiSession session = upiSessionRepository
+                .findBySessionId(sessionId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "UPI session not found"
+                ));
+
+        return new UpiSessionStatusResponse(
+                session.getSessionId(),
+                session.getStatus(),
+                "FAILED".equals(session.getStatus())
+                        ? session.getErrorCode()
+                        : null,
+                session.getCompletedAt()
+        );
         }
 
 }
