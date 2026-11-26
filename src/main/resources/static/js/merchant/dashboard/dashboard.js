@@ -79,6 +79,7 @@ function getStatusClass(status) {
         case "FAILED": return "status-failed";
         case "PENDING": return "status-pending";
         case "REFUNDED": return "status-refunded";
+        case "EXPIRED": return "status-expired";
         default: return "status-unknown";
     }
 }
@@ -96,7 +97,8 @@ function getStatusCounts(items) {
         SUCCESS: 0,
         FAILED: 0,
         PENDING: 0,
-        REFUNDED: 0
+        REFUNDED: 0,
+        EXPIRED: 0
     });
 }
 
@@ -108,6 +110,7 @@ function updateMetricCards(items) {
     $("successfulTransactions").textContent = formatCount(counts.SUCCESS);
     $("failedTransactions").textContent = formatCount(counts.FAILED);
     $("pendingTransactions").textContent = formatCount(counts.PENDING);
+    $("expiredTransactions").textContent = formatCount(counts.EXPIRED);
 
     $("statusTotal").textContent = formatCount(total);
 
@@ -115,12 +118,14 @@ function updateMetricCards(items) {
     $("failedLegend").textContent = formatCount(counts.FAILED);
     $("pendingLegend").textContent = formatCount(counts.PENDING);
     $("refundedLegend").textContent = formatCount(counts.REFUNDED);
+    $("expiredLegend").textContent = formatCount(counts.EXPIRED);
 
     const segments = [
         ["successSegment", counts.SUCCESS],
         ["failedSegment", counts.FAILED],
         ["pendingSegment", counts.PENDING],
-        ["refundedSegment", counts.REFUNDED]
+        ["refundedSegment", counts.REFUNDED],
+        ["expiredSegment", counts.EXPIRED]
     ];
 
     segments.forEach(([id, count]) => {

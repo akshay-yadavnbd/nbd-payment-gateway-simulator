@@ -153,6 +153,15 @@
                             <div class="metric-value" id="pendingTransactions">—</div>
                             <div class="metric-caption">Awaiting completion</div>
                         </article>
+
+                        <article class="metric-card">
+                            <div class="metric-top">
+                                <span class="metric-label">Expired</span>
+                                <span class="metric-icon icon-expired">◷</span>
+                            </div>
+                            <div class="metric-value" id="expiredTransactions">—</div>
+                            <div class="metric-caption">Payments that exceeded checkout expiry time</div>
+                        </article>
                     </div>
                 </section>
 
@@ -176,6 +185,7 @@
                             <span class="status-segment segment-failed" id="failedSegment"></span>
                             <span class="status-segment segment-pending" id="pendingSegment"></span>
                             <span class="status-segment segment-refunded" id="refundedSegment"></span>
+                            <span class="status-segment segment-expired" id="expiredSegment"></span>
                         </div>
 
                         <div class="legend-list">
@@ -187,7 +197,9 @@
                                 <strong id="pendingLegend">0</strong></div>
                             <div><span class="legend-dot dot-refunded"></span>Refunded
                                 <strong id="refundedLegend">0</strong></div>
-                        </div>
+                            <div><span class="legend-dot dot-expired"></span>Expired
+                                <strong id="expiredLegend">0</strong></div>
+                            </div>
                     </article>
                     <!--
                     <article class="panel-card methods-panel">
@@ -246,6 +258,7 @@
                                 <option value="FAILED">Failed</option>
                                 <option value="PENDING">Pending</option>
                                 <option value="REFUNDED">Refunded</option>
+                                <option value="EXPIRED">Expired</option>
                             </select>
                         </div>
                     </div>

@@ -1384,3 +1384,32 @@ button {
         flex: 1;
     }
 }
+.segment-expired {
+    background: #929b95;
+}
+
+.dot-expired {
+    background: #929b95;
+}
+
+.status-expired {
+    background: #eef0ed;
+    color: #68736b;
+}
+.icon-expired {
+    background: #f0f1ef;
+    color: #727b75;
+}
+
+.segment-expired {
+    background: #a0a6a1;
+}
+
+.dot-expired {
+    background: #a0a6a1;
+}
+
+.status-expired {
+    background: #f0f1ef;
+    color: #727b75;
+}
