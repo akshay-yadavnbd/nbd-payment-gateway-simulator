@@ -30,7 +30,7 @@ public class EmailVerificationService {
         private static final int VERIFICATION_EXPIRY_MINUTES = 30;
         private static final int REGISTRATION_EXPIRY_HOURS = 24;
 
-        @Value("${app.base-url:http://localhost:8080}")
+        @Value("${app.base-url}")
         private String appBaseUrl;
 
     public EmailVerificationService(

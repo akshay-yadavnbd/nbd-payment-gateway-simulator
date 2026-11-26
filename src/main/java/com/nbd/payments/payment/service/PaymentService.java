@@ -252,6 +252,13 @@ public class PaymentService {
                         )
                 );
 
+        if ("EXPIRED".equals(payment.getStatus())) {
+                throw new ResponseStatusException(
+                        HttpStatus.GONE,
+                        "Checkout expired"
+                );
+        }        
+
         if (!"PENDING".equals(payment.getStatus())) {
                 throw new ResponseStatusException(
                         HttpStatus.CONFLICT,
@@ -436,6 +443,13 @@ public class PaymentService {
                                 )
                         );
 
+                if ("EXPIRED".equals(payment.getStatus())) {
+                        throw new ResponseStatusException(
+                                HttpStatus.GONE,
+                                "Checkout expired"
+                        );
+                }
+                        
                 if (!"PENDING".equals(payment.getStatus())) {
                         throw new ResponseStatusException(
                                 HttpStatus.CONFLICT,
@@ -608,6 +622,13 @@ public class PaymentService {
         }
 
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
+
+        if ("EXPIRED".equals(payment.getStatus())) {
+                throw new ResponseStatusException(
+                        HttpStatus.GONE,
+                        "Checkout expired"
+                );
+        }
 
         if (payment.getCreatedAt().isBefore(now.minusMinutes(15))) {
                 throw new ResponseStatusException(

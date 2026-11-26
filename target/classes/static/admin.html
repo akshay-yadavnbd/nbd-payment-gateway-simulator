@@ -9,97 +9,368 @@
 </head>
 <body>
 
-<div class="container">
+    <div class="container admin-app">
 
-    <nav>
-        <a href="/merchant.html">Merchant</a>
-        <a href="/payment.html">Payment</a>
-    </nav>
+        <!-- ADMIN LOGIN -->
+        <div class="admin-auth-shell" id="loginSection">
+            <section class="admin-auth-card">
 
-    <h1>System Admin</h1>
+                <div class="admin-brand">
+                    <div class="admin-brand-mark">N</div>
+                    <div class="admin-brand-name">
+                        <strong>NBD Payments</strong>
+                        <span>ADMINISTRATION</span>
+                    </div>
+                </div>
 
-    <!-- Admin Login -->
-    <div class="card" id="loginSection">
-        <h2>Admin Login</h2>
+                <div class="admin-auth-heading">
+                    <span class="admin-eyebrow">SECURE ADMIN ACCESS</span>
+                    <h1>Welcome back</h1>
+                    <p>Sign in to manage merchants and monitor payment operations.</p>
+                </div>
 
-        <form id="adminLoginForm">
-            <input
-                id="adminEmail"
-                type="email"
-                placeholder="Email"
-            >
+                <form id="adminLoginForm" class="admin-login-form">
+                    <div class="admin-form-group">
+                        <label for="adminEmail">Email address</label>
+                        <input type="email" id="adminEmail"
+                            placeholder="admin@example.com"
+                            autocomplete="username" required>
+                    </div>
 
-            <input
-                id="adminPassword"
-                type="password"
-                placeholder="Password"
-            >
+                    <div class="admin-form-group">
+                        <label for="adminPassword">Password</label>
+                        <input type="password" id="adminPassword"
+                            placeholder="Enter your password"
+                            autocomplete="current-password" required>
+                    </div>
 
-            <button type="submit">Login</button>
-        </form>
+                    <button type="submit" class="admin-login-button">
+                        Sign in to Admin <span aria-hidden="true">→</span>
+                    </button>
+                </form>
 
-        <div id="adminLoginMessage"></div>
-    </div>
+                <div id="adminLoginMessage" role="status" aria-live="polite"></div>
 
-    <!-- Admin Dashboard -->
-    <div id="adminDashboard" class="hidden">
-        
-            <button id="adminLogoutBtn"
-                    type="button"
-                    class="secondary">
-                Logout
-            </button>
-
-        <div class="card">
-            <h2>Merchant Management</h2>
-
-            <button onclick="loadAdminData()">
-                Refresh Data
-            </button>
-
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Merchant ID</th>
-                            <th>Business</th>
-                            <th>Email</th>
-                            <th>Status</th>
-                            <th>Change Status</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="adminMerchants"></tbody>
-                </table>
-            </div>
-
-            <div id="merchantMessage"></div>
+                <div class="admin-auth-footer">
+                    <span class="admin-security-indicator"></span>
+                    Secure administrative access
+                </div>
+            </section>
         </div>
 
-        <div class="card">
-            <h2>All Transactions</h2>
+        <!-- ADMIN WORKSPACE -->
+        <div id="adminDashboard" class="admin-layout hidden">
 
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Payment ID</th>
-                            <th>Amount</th>
-                            <th>Currency</th>
-                            <th>Status</th>
-                            <th>Error</th>
-                            <th>Date</th>
-                        </tr>
-                    </thead>
+            <!-- SIDEBAR -->
+            <aside class="admin-sidebar">
 
-                    <tbody id="adminTransactions"></tbody>
-                </table>
-            </div>
+                <div class="sidebar-brand">
+                    <div class="admin-brand-mark">N</div>
+                    <div class="admin-brand-name">
+                        <strong>NBD Payments</strong>
+                        <span>ADMINISTRATION</span>
+                    </div>
+                </div>
+
+                <div class="sidebar-section-label">WORKSPACE</div>
+
+                <nav class="admin-navigation" aria-label="Admin navigation">
+
+                    <button type="button"
+                        class="admin-nav-item active"
+                        data-admin-view="overview">
+                        <span class="nav-icon">◫</span>
+                        <span>Overview</span>
+                    </button>
+
+                    <button type="button"
+                        class="admin-nav-item"
+                        data-admin-view="merchants">
+                        <span class="nav-icon">▣</span>
+                        <span>Merchants</span>
+                    </button>
+
+                    <button type="button"
+                        class="admin-nav-item"
+                        data-admin-view="transactions">
+                        <span class="nav-icon">⇄</span>
+                        <span>Transactions</span>
+                    </button>
+
+                </nav>
+
+                <div class="sidebar-bottom">
+                    <div class="sidebar-divider"></div>
+
+                    <button type="button" id="adminLogoutBtn"
+                        class="admin-logout-button">
+                        <span class="nav-icon">↪</span>
+                        <span>Sign out</span>
+                    </button>
+
+                    <div class="sidebar-version">NBD Payments · Admin</div>
+                </div>
+
+            </aside>
+
+            <!-- MAIN WORKSPACE -->
+            <main class="admin-main">
+
+                <!-- TOPBAR -->
+                <header class="admin-topbar">
+                    <div>
+                        <div class="topbar-label">ADMINISTRATION</div>
+                        <h1 id="adminPageTitle">Overview</h1>
+                    </div>
+
+                    <div class="topbar-actions">
+                        <button type="button" id="adminRefreshBtn"
+                            class="admin-refresh-button">
+                            ↻ <span>Refresh data</span>
+                        </button>
+
+                        <div class="admin-profile">
+                            <div class="admin-avatar">A</div>
+                            <div class="admin-profile-text">
+                                <strong>Administrator</strong>
+                                <span>System access</span>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- PAGE CONTENT -->
+                <div class="admin-content">
+
+                    <!-- OVERVIEW VIEW -->
+                                    
+                <section class="admin-view" id="adminViewOverview">
+
+                    <div class="admin-page-intro">
+                        <div>
+                            <h2>Platform overview</h2>
+                            <p>Monitor merchant accounts and payment activity across the platform.</p>
+                        </div>
+                    </div>
+
+                    <!-- METRIC CARDS -->
+                    <div class="admin-metrics-grid">
+
+                        <article class="admin-metric-card">
+                            <span>Total merchants</span>
+                            <strong id="overviewTotalMerchants">—</strong>
+                            <small>Registered merchant accounts</small>
+                        </article>
+
+                        <article class="admin-metric-card">
+                            <span>Active merchants</span>
+                            <strong id="overviewActiveMerchants">—</strong>
+                            <small>Currently active accounts</small>
+                        </article>
+
+                        <article class="admin-metric-card">
+                            <span>Pending merchants</span>
+                            <strong id="overviewPendingMerchants">—</strong>
+                            <small>Awaiting account action</small>
+                        </article>
+
+                        <article class="admin-metric-card">
+                            <span>Total transactions</span>
+                            <strong id="overviewTotalTransactions">—</strong>
+                            <small>Transaction records returned</small>
+                        </article>
+
+                        <article class="admin-metric-card">
+                            <span>Pending transactions</span>
+                            <strong id="overviewPendingTransactions">—</strong>
+                            <small>Awaiting payment completion</small>
+                        </article>
+
+                        <article class="admin-metric-card">
+                            <span>Failed transactions</span>
+                            <strong id="overviewFailedTransactions">—</strong>
+                            <small>Failed payment records</small>
+                        </article>
+
+                    </div>
+
+                    <!-- STATUS DISTRIBUTION -->
+                    <div class="admin-overview-panels">
+
+                        <div class="admin-overview-panel">
+                            <div class="admin-panel-heading">
+                                <h3>Merchant account status</h3>
+                                <span>Account distribution</span>
+                            </div>
+
+                            <div id="overviewMerchantStatuses"
+                                class="admin-distribution-list">
+                            </div>
+                        </div>
+
+                        <div class="admin-overview-panel">
+                            <div class="admin-panel-heading">
+                                <h3>Transaction status</h3>
+                                <span>Payment distribution</span>
+                            </div>
+
+                            <div id="overviewTransactionStatuses"
+                                class="admin-distribution-list">
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- RECENT TRANSACTIONS -->
+                    <div class="admin-overview-panel admin-recent-panel">
+
+                        <div class="admin-panel-heading">
+                            <div>
+                                <h3>Recent transactions</h3>
+                                <span>Latest five available transaction records</span>
+                            </div>
+
+                            <button type="button"
+                                class="admin-text-button"
+                                data-admin-view="transactions">
+                                View all →
+                            </button>
+                        </div>
+
+                        <div class="table-wrap admin-table-wrap">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Payment ID</th>
+                                        <th>Amount</th>
+                                        <th>Currency</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="overviewRecentTransactions"></tbody>
+                            </table>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                    <!-- MERCHANTS VIEW -->
+                    <section class="admin-view hidden" id="adminViewMerchants">
+
+                        <div class="admin-page-intro">
+                            <div>
+                                <h2>Merchant management</h2>
+                                <p>Review merchant accounts and manage their status.</p>
+                            </div>
+
+                            <button type="button"
+                                class="admin-secondary-button"
+                                onclick="loadAdminData()">
+                                ↻ Refresh
+                            </button>
+                        </div>
+
+                        <div class="admin-data-card">
+                            <div class="admin-table-heading">
+                                <div>
+                                    <h3>All merchants</h3>
+                                    <p>Merchant accounts registered on the platform.</p>
+                                </div>
+                            </div>
+
+                            <div class="table-wrap admin-table-wrap">
+                                <table class="admin-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Merchant ID</th>
+                                            <th>Business</th>
+                                            <th>Email</th>
+                                            <th>Status</th>
+                                            <th>Change status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminMerchants"></tbody>
+                                </table>
+                            </div>
+
+                            <div id="merchantMessage"></div>
+                        </div>
+
+                    </section>
+
+                    <!-- TRANSACTIONS VIEW -->
+                    <section class="admin-view hidden" id="adminViewTransactions">
+
+                        <div class="admin-page-intro">
+                            <div>
+                                <h2>Transaction management</h2>
+                                <p>Review payment activity across the platform.</p>
+                            </div>
+                        </div>
+                                                
+                        <div class="admin-data-card">
+
+                            <div class="admin-table-heading">
+                                <div>
+                                    <h3>All transactions</h3>
+                                    <p>Monitor payment activity across all registered merchants.</p>
+                                </div>
+                                <div class="admin-record-count" id="adminTransactionCount">
+                                    0 records
+                                </div>
+                            </div>
+
+                            <div class="admin-transaction-toolbar">
+                                <div class="admin-search-field">
+                                    <span aria-hidden="true">⌕</span>
+                                    <input
+                                        type="search"
+                                        id="adminTransactionSearch"
+                                        placeholder="Search payment ID, status, currency..."
+                                        aria-label="Search transactions"
+                                    >
+                                </div>
+
+                                <div class="admin-filter-field">
+                                    <label for="adminTransactionStatus">Status</label>
+                                    <select id="adminTransactionStatus">
+                                        <option value="">All statuses</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="table-wrap admin-table-wrap">
+                                <table class="admin-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Payment ID</th>
+                                            <th>Amount</th>
+                                            <th>Currency</th>
+                                            <th>Status</th>
+                                            <th>Error</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminTransactions"></tbody>
+                                </table>
+                            </div>
+
+                            <div class="admin-table-footer">
+                                <span>Transaction information is read-only.</span>
+                            </div>
+
+                        </div>
+
+
+                    </section>
+
+                </div>
+            </main>
         </div>
 
     </div>
-
-</div>
 
 <script src="/js/app.js"></script>
 
@@ -209,6 +480,7 @@ async function loadAdminData() {
 
         renderMerchants(merchants);
         renderTransactions(transactions);
+        updateAdminOverview(merchants, transactions);
 
     } catch (error) {
         showMessage(
@@ -315,35 +587,437 @@ async function updateMerchantStatus(merchantId, status) {
 
 
 // Display All Transactions
+
+/* =========================================
+   ADMIN TRANSACTION MONITORING
+   READ-ONLY
+========================================= */
+
+let adminReadOnlyTransactionRecords = [];
+
 function renderTransactions(transactions) {
+    adminReadOnlyTransactionRecords = Array.isArray(transactions)
+        ? transactions
+        : [];
 
-    const table = document.getElementById("adminTransactions");
-    table.replaceChildren();
+    const statusSelect = document.getElementById("adminTransactionStatus");
 
-    transactions.forEach(payment => {
+    // Preserve the selected filter when refreshing data.
+    const previousStatus = statusSelect.value;
 
-        const row = document.createElement("tr");
+    const statuses = [
+        ...new Set(
+            adminReadOnlyTransactionRecords
+                .map(transaction => String(transaction.status || "").trim())
+                .filter(Boolean)
+        )
+    ].sort();
 
-        const values = [
-            payment.paymentId,
-            formatAmount(payment.amountPaise),
-            payment.currency,
-            payment.status,
-            payment.errorCode || "-",
-            payment.createdAt
-                ? new Date(payment.createdAt).toLocaleString()
-                : "-"
-        ];
+    statusSelect.replaceChildren();
 
-        values.forEach(value => {
-            const cell = document.createElement("td");
-            cell.textContent = value ?? "";
-            row.appendChild(cell);
-        });
+    const allOption = document.createElement("option");
+    allOption.value = "";
+    allOption.textContent = "All statuses";
+    statusSelect.appendChild(allOption);
 
-        table.appendChild(row);
+    statuses.forEach(status => {
+        const option = document.createElement("option");
+        option.value = status;
+        option.textContent = status;
+        statusSelect.appendChild(option);
+    });
+
+    statusSelect.value = statuses.includes(previousStatus)
+        ? previousStatus
+        : "";
+
+    filterAdminTransactions();
+}
+
+
+/* =========================================
+   ADMIN OVERVIEW
+   DATA FROM EXISTING ADMIN APIS ONLY
+========================================= */
+
+function setOverviewValue(elementId, value) {
+    const element = document.getElementById(elementId);
+    if (element) element.textContent = String(value);
+}
+
+function normalizeAdminStatus(status) {
+    return String(status ?? "").trim().toUpperCase();
+}
+
+function countAdminStatus(records, status) {
+    return records.filter(record =>
+        normalizeAdminStatus(record.status) === status
+    ).length;
+}
+
+function getAdminTransactionCategory(status) {
+    const value = normalizeAdminStatus(status);
+
+    if (/SUCCESS|COMPLETED|PAID/.test(value)) {
+        return "success";
+    }
+
+    if (/FAILED|ERROR|REJECTED/.test(value)) {
+        return "failed";
+    }
+
+    if (/PENDING|PROCESSING|INITIATED|ONGOING/.test(value)) {
+        return "pending";
+    }
+
+    return "other";
+}
+
+function renderAdminDistribution(containerId, records, type) {
+    const container = document.getElementById(containerId);
+    container.replaceChildren();
+
+    const counts = {};
+
+    records.forEach(record => {
+        const status = String(record.status || "Unknown").trim();
+        counts[status] = (counts[status] || 0) + 1;
+    });
+
+    const entries = Object.entries(counts)
+        .sort((a, b) => b[1] - a[1]);
+
+    if (entries.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "admin-distribution-empty";
+        empty.textContent = "No records available.";
+        container.appendChild(empty);
+        return;
+    }
+
+    entries.forEach(([status, count]) => {
+        const percentage = records.length
+            ? (count / records.length) * 100
+            : 0;
+
+        const item = document.createElement("div");
+        item.className = "admin-distribution-item";
+
+        const heading = document.createElement("div");
+        heading.className = "admin-distribution-heading";
+
+        const name = document.createElement("span");
+        name.textContent = status;
+
+        const value = document.createElement("strong");
+        value.textContent = String(count);
+
+        heading.append(name, value);
+
+        const track = document.createElement("div");
+        track.className = "admin-distribution-track";
+
+        const fill = document.createElement("div");
+        fill.className = "admin-distribution-fill";
+
+        if (type === "merchant") {
+            fill.classList.add("merchant-distribution-fill");
+        } else {
+            fill.classList.add("transaction-distribution-fill");
+        }
+
+        fill.style.width = `${percentage}%`;
+
+        track.appendChild(fill);
+        item.append(heading, track);
+        container.appendChild(item);
     });
 }
+
+function renderOverviewRecentTransactions(transactions) {
+    const tbody = document.getElementById("overviewRecentTransactions");
+    tbody.replaceChildren();
+
+    const latest = [...transactions]
+        .sort((a, b) => {
+            const dateA = new Date(a.createdAt).getTime();
+            const dateB = new Date(b.createdAt).getTime();
+
+            if (!Number.isFinite(dateA)) return 1;
+            if (!Number.isFinite(dateB)) return -1;
+
+            return dateB - dateA;
+        })
+        .slice(0, 5);
+
+    if (latest.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 5;
+        cell.className = "admin-empty-state";
+        cell.textContent = "No transactions available.";
+
+        row.appendChild(cell);
+        tbody.appendChild(row);
+        return;
+    }
+
+    latest.forEach(transaction => {
+        const row = document.createElement("tr");
+
+        const id = document.createElement("td");
+        id.textContent = transaction.paymentId ?? "-";
+
+        const amount = document.createElement("td");
+        amount.className = "admin-amount-cell";
+        amount.textContent = transaction.amountPaise != null
+            ? formatAmount(transaction.amountPaise)
+            : "-";
+
+        const currency = document.createElement("td");
+        currency.textContent = transaction.currency ?? "-";
+
+        const statusCell = document.createElement("td");
+        const status = String(transaction.status ?? "Unknown");
+
+        const pill = document.createElement("span");
+        pill.className =
+            `admin-status-pill ${getAdminTransactionStatusClass(status)}`;
+        pill.textContent = status;
+
+        statusCell.appendChild(pill);
+
+        const date = document.createElement("td");
+
+        if (transaction.createdAt) {
+            const parsedDate = new Date(transaction.createdAt);
+
+            date.textContent = Number.isNaN(parsedDate.getTime())
+                ? String(transaction.createdAt)
+                : parsedDate.toLocaleString();
+        } else {
+            date.textContent = "-";
+        }
+
+        row.append(id, amount, currency, statusCell, date);
+        tbody.appendChild(row);
+    });
+}
+
+function updateAdminOverview(merchants, transactions) {
+    const merchantRecords = Array.isArray(merchants) ? merchants : [];
+    const transactionRecords = Array.isArray(transactions) ? transactions : [];
+
+    const activeMerchants = countAdminStatus(merchantRecords, "ACTIVE");
+    const pendingMerchants = countAdminStatus(merchantRecords, "PENDING");
+
+    const pendingTransactions = transactionRecords.filter(transaction =>
+        getAdminTransactionCategory(transaction.status) === "pending"
+    ).length;
+
+    const failedTransactions = transactionRecords.filter(transaction =>
+        getAdminTransactionCategory(transaction.status) === "failed"
+    ).length;
+
+    setOverviewValue("overviewTotalMerchants", merchantRecords.length);
+    setOverviewValue("overviewActiveMerchants", activeMerchants);
+    setOverviewValue("overviewPendingMerchants", pendingMerchants);
+
+    setOverviewValue("overviewTotalTransactions", transactionRecords.length);
+    setOverviewValue("overviewPendingTransactions", pendingTransactions);
+    setOverviewValue("overviewFailedTransactions", failedTransactions);
+
+    renderAdminDistribution(
+        "overviewMerchantStatuses",
+        merchantRecords,
+        "merchant"
+    );
+
+    renderAdminDistribution(
+        "overviewTransactionStatuses",
+        transactionRecords,
+        "transaction"
+    );
+
+    renderOverviewRecentTransactions(transactionRecords);
+}
+
+function filterAdminTransactions() {
+    const searchInput = document.getElementById("adminTransactionSearch");
+    const statusSelect = document.getElementById("adminTransactionStatus");
+    const tbody = document.getElementById("adminTransactions");
+    const countElement = document.getElementById("adminTransactionCount");
+
+    const searchTerm = searchInput.value.trim().toLowerCase();
+    const selectedStatus = statusSelect.value;
+
+    const filteredTransactions = adminReadOnlyTransactionRecords.filter(transaction => {
+        const searchableValues = [
+            transaction.paymentId,
+            transaction.currency,
+            transaction.status,
+            transaction.errorCode,
+            transaction.amountPaise,
+            transaction.createdAt
+        ];
+
+        const matchesSearch = searchableValues.some(value =>
+            String(value ?? "").toLowerCase().includes(searchTerm)
+        );
+
+        const matchesStatus =
+            !selectedStatus || transaction.status === selectedStatus;
+
+        return matchesSearch && matchesStatus;
+    });
+
+    tbody.replaceChildren();
+
+    countElement.textContent =
+        `${filteredTransactions.length} of ${adminReadOnlyTransactionRecords.length} records`;
+
+    if (filteredTransactions.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 6;
+        cell.className = "admin-empty-state";
+        cell.textContent = adminReadOnlyTransactionRecords.length === 0
+            ? "No transactions available."
+            : "No transactions match your search.";
+
+        row.appendChild(cell);
+        tbody.appendChild(row);
+        return;
+    }
+
+    filteredTransactions.forEach(transaction => {
+        const row = document.createElement("tr");
+
+        const paymentId = document.createElement("td");
+        paymentId.textContent = transaction.paymentId ?? "-";
+
+        const amount = document.createElement("td");
+        amount.className = "admin-amount-cell";
+        amount.textContent = transaction.amountPaise != null
+            ? formatAmount(transaction.amountPaise)
+            : "-";
+
+        const currency = document.createElement("td");
+        currency.textContent = transaction.currency ?? "-";
+
+        const statusCell = document.createElement("td");
+        const status = String(transaction.status ?? "Unknown");
+
+        const statusPill = document.createElement("span");
+        statusPill.className = `admin-status-pill ${getAdminTransactionStatusClass(status)}`;
+        statusPill.textContent = status;
+
+        statusCell.appendChild(statusPill);
+
+        const error = document.createElement("td");
+        error.textContent = transaction.errorCode || "-";
+
+        const date = document.createElement("td");
+
+        if (transaction.createdAt) {
+            const parsedDate = new Date(transaction.createdAt);
+
+            date.textContent = Number.isNaN(parsedDate.getTime())
+                ? String(transaction.createdAt)
+                : parsedDate.toLocaleString();
+        } else {
+            date.textContent = "-";
+        }
+
+        [
+            paymentId,
+            amount,
+            currency,
+            statusCell,
+            error,
+            date
+        ].forEach(cell => row.appendChild(cell));
+
+        tbody.appendChild(row);
+    });
+}
+
+function getAdminTransactionStatusClass(status) {
+    const normalizedStatus = String(status).toLowerCase();
+
+    if (/success|completed|paid/.test(normalizedStatus)) {
+        return "status-success";
+    }
+
+    if (/failed|error|rejected/.test(normalizedStatus)) {
+        return "status-danger";
+    }
+
+    if (/pending|processing|initiated|ongoing/.test(normalizedStatus)) {
+        return "status-warning";
+    }
+
+    return "status-neutral";
+}
+
+// Search and filter events.
+document.getElementById("adminTransactionSearch")
+    .addEventListener("input", filterAdminTransactions);
+
+document.getElementById("adminTransactionStatus")
+    .addEventListener("change", filterAdminTransactions);
+
+/* Admin workspace navigation */
+
+const adminViewConfig = {
+    overview: {
+        title: "Overview",
+        element: "adminViewOverview"
+    },
+    merchants: {
+        title: "Merchants",
+        element: "adminViewMerchants"
+    },
+    transactions: {
+        title: "Transactions",
+        element: "adminViewTransactions"
+    }
+};
+
+function showAdminView(viewName) {
+    const config = adminViewConfig[viewName];
+
+    if (!config) return;
+
+    document.querySelectorAll(".admin-view").forEach(view => {
+        view.classList.add("hidden");
+    });
+
+    document.querySelectorAll("[data-admin-view]").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.adminView === viewName
+        );
+    });
+
+    document.getElementById(config.element).classList.remove("hidden");
+    document.getElementById("adminPageTitle").textContent = config.title;
+}
+
+document.querySelectorAll("[data-admin-view]").forEach(button => {
+    button.addEventListener("click", () => {
+        showAdminView(button.dataset.adminView);
+    });
+});
+
+document.getElementById("adminRefreshBtn").addEventListener("click", () => {
+    loadAdminData();
+});
+
+showAdminView("overview");
+
 
 </script>
 </body>

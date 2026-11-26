@@ -35,7 +35,24 @@ public class SecurityConfig {
                     "/api/v1/payments/checkout/*/upi-sessions"
                 )
             )
+            // .authorizeHttpRequests(auth -> auth
+            //     .requestMatchers(
+            //         HttpMethod.GET,
+            //         "/payment.html",
+            //         "/merchant.html",
+            //         "/admin.html",
+            //         "/email-verification.html",
+            //         "/css/**",
+            //         "/js/**"
+            //     ).permitAll()
+
             .authorizeHttpRequests(auth -> auth
+
+            // Allow Spring Boot to render internal error-page dispatches.
+            .dispatcherTypeMatchers(
+                jakarta.servlet.DispatcherType.ERROR
+            ).permitAll()
+
                 .requestMatchers(
                     HttpMethod.GET,
                     "/payment.html",
@@ -43,8 +60,11 @@ public class SecurityConfig {
                     "/admin.html",
                     "/email-verification.html",
                     "/css/**",
-                    "/js/**"
+                    "/js/**",
+                    "/error/**"
                 ).permitAll()
+
+
 
                 .requestMatchers(
                     HttpMethod.GET,
@@ -54,7 +74,8 @@ public class SecurityConfig {
                     "/api/v1/payments/checkout/*",
                     "/api/v1/payments/*",
                     "/api/v1/merchants/csrf",
-                    "/api/v1/payments/upi-sessions/*"
+                    "/api/v1/payments/upi-sessions/*",
+                    "/merchant/**"
                 ).permitAll()
 
                 .requestMatchers(
@@ -78,7 +99,9 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/merchants/**")
                 .hasRole("MERCHANT")
 
-                .anyRequest().authenticated()
+                .requestMatchers("/api/**").authenticated()
+
+                .anyRequest().permitAll()
             )
             .securityContext(context -> context
                 .securityContextRepository(

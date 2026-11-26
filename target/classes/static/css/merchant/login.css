@@ -1,0 +1,130 @@
+.login-page .brand-visual {
+    position: relative;
+    height: 255px;
+    margin-top: 45px;
+}
+
+.login-page .visual-orbit {
+    position: absolute;
+    border: 1px solid rgba(157, 188, 255, 0.17);
+    border-radius: 50%;
+}
+
+.login-page .orbit-one {
+    width: 330px;
+    height: 330px;
+    top: -25px;
+    left: 5%;
+}
+
+.login-page .orbit-two {
+    width: 240px;
+    height: 240px;
+    top: 20px;
+    left: 18%;
+}
+
+.login-page .visual-card {
+    position: absolute;
+    z-index: 1;
+    top: 38px;
+    left: 13%;
+    width: min(330px, 82%);
+    padding: 22px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 16px;
+    background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.16),
+        rgba(255, 255, 255, 0.07)
+    );
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(14px);
+}
+
+.login-page .visual-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #c4d2ec;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+}
+
+.login-page .visual-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #61d6a3;
+    box-shadow: 0 0 12px rgba(97, 214, 163, 0.65);
+}
+
+.login-page .visual-amount {
+    margin-top: 22px;
+    color: #fff;
+    font-size: 29px;
+    font-weight: 650;
+    letter-spacing: -1px;
+}
+
+.login-page .visual-caption {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 9px;
+    color: #c4d2ec;
+    font-size: 10px;
+}
+
+.login-page .visual-bars {
+    height: 65px;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    margin-top: 23px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.login-page .visual-bars span {
+    flex: 1;
+    border-radius: 4px 4px 1px 1px;
+    background: linear-gradient(
+        180deg,
+        #83aaff,
+        rgba(83, 132, 232, 0.28)
+    );
+}
+
+.login-page .auth-form {
+    gap: 24px;
+}
+
+.login-page .auth-heading {
+    margin-bottom: 36px;
+}
+
+.login-page .auth-divider {
+    margin-top: 34px;
+}
+
+@media (max-width: 900px) {
+    .login-page .brand-visual {
+        margin-top: 25px;
+    }
+
+    .login-page .visual-card {
+        left: 5%;
+    }
+}
+
+@media (max-width: 680px) {
+    .login-page .auth-form {
+        gap: 22px;
+    }
+
+    .login-page .auth-heading {
+        margin-bottom: 30px;
+    }
+}

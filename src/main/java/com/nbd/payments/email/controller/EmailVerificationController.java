@@ -66,14 +66,16 @@ public class EmailVerificationController {
 
             return ResponseEntity
                     .status(HttpStatus.SEE_OTHER)
-                    .location(URI.create("/merchant.html?verification=success"))
+                    .location(URI.create("/merchant/register.html?verification=success"))
+                    //.location(URI.create("/merchant.html?verification=success"))
                     .build();
 
         } catch (IllegalArgumentException exception) {
 
             return ResponseEntity
                     .status(HttpStatus.SEE_OTHER)
-                    .location(URI.create("/merchant.html?verification=invalid"))
+                    .location(URI.create("/merchant/register.html?verification=invalid"))
+                    //.location(URI.create("/merchant.html?verification=invalid"))
                     .build();
         }
     }

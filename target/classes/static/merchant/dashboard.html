@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f6f2">
+    <title>Merchant Dashboard | NBD Payments</title>
+
+    <link rel="stylesheet" href="/css/merchant/auth.css">
+    <link rel="stylesheet" href="/css/merchant/dashboard.css">
+</head>
+<body>
+    <div class="dashboard-shell">
+        <aside class="sidebar" id="sidebar">
+            <a class="brand" href="/merchant/dashboard.html" aria-label="NBD Payments home">
+                <span class="brand-mark">N</span>
+                <span class="brand-copy">
+                    <strong>NBD Payments</strong>
+                    <small>Merchant dashboard</small>
+                </span>
+            </a>
+
+            <div class="sidebar-label">WORKSPACE</div>
+            <nav class="side-nav" aria-label="Main navigation">
+                <a class="nav-item active" href="#overview">
+                    <span class="nav-icon">⌂</span>
+                    <span>Overview</span>
+                </a>
+                <a class="nav-item" href="#transactions">
+                    <span class="nav-icon">▤</span>
+                    <span>Transactions</span>
+                </a>
+                <a class="nav-item" href="#payment-tools">
+                    <span class="nav-icon">＋</span>
+                    <span>Payment tools</span>
+                </a>
+                <a class="nav-item" href="#api-access">
+                    <span class="nav-icon">⌘</span>
+                    <span>API access</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <!--<div class="sidebar-help">
+                    <span class="help-icon">?</span>
+                    <div>
+                        <strong>Need assistance?</strong>
+                        <small>Contact your platform administrator.</small>
+                    </div>
+                </div>-->
+                <button class="nav-item logout-nav" id="logoutBtn" type="button">
+                    <span class="nav-icon">↗</span>
+                    <span>Sign out</span>
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-area">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="mobile-menu" id="mobileMenuBtn" type="button"
+                            aria-label="Toggle navigation">☰</button>
+                    <div>
+                        <div class="eyebrow">MERCHANT WORKSPACE</div>
+                        <h1>Overview</h1>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <span class="live-indicator"><span></span> Connected</span>
+                    <button class="icon-button" id="refreshBtn" type="button"
+                            aria-label="Refresh dashboard" title="Refresh dashboard">↻</button>
+                    <div class="profile-chip">
+                        <span class="profile-avatar">M</span>
+                        <span>
+                            <strong id="merchantName">Merchant</strong>
+                            <small id="merchantId">Loading account…</small>
+                        </span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <section class="welcome-row" id="overview">
+                    <div>
+                        <p class="section-kicker">YOUR BUSINESS AT A GLANCE</p>
+                        <h2>Good to see you.</h2>
+                        <p class="muted-copy">Monitor your payment activity and manage your gateway.</p>
+                    </div>
+                    <div class="date-chip" id="currentDate"></div>
+                </section>
+
+                <div id="dashboardMessage" class="dashboard-message" role="status"
+                     aria-live="polite"></div>
+
+                <section class="balance-panel">
+                    <div class="balance-main">
+                        <div class="balance-label">SIMULATED BALANCE</div>
+                        <div class="balance-amount" id="balanceText">₹0.00</div>
+                        <div class="balance-footnote">
+                            <span class="balance-dot"></span>
+                            Current simulated merchant balance
+                        </div>
+                    </div>
+                    <div class="balance-decoration" aria-hidden="true">
+                        <span class="balance-ring ring-one"></span>
+                        <span class="balance-ring ring-two"></span>
+                        <span class="balance-symbol">₹</span>
+                    </div>
+                </section>
+
+                <section class="section-block">
+                    <div class="section-heading">
+                        <div>
+                            <p class="section-kicker">TRANSACTION PERFORMANCE</p>
+                            <h2>Payment overview</h2>
+                        </div>
+                        <span class="subtle-label">All available transactions</span>
+                    </div>
+
+                    <div class="metrics-grid">
+                        <article class="metric-card metric-total">
+                            <div class="metric-top">
+                                <span class="metric-label">Total transactions</span>
+                                <span class="metric-icon">▤</span>
+                            </div>
+                            <div class="metric-value" id="totalTransactions">—</div>
+                            <div class="metric-caption">All recorded payment requests</div>
+                        </article>
+
+                        <article class="metric-card">
+                            <div class="metric-top">
+                                <span class="metric-label">Successful</span>
+                                <span class="metric-icon icon-success">✓</span>
+                            </div>
+                            <div class="metric-value" id="successfulTransactions">—</div>
+                            <div class="metric-caption">Completed payments</div>
+                        </article>
+
+                        <article class="metric-card">
+                            <div class="metric-top">
+                                <span class="metric-label">Failed</span>
+                                <span class="metric-icon icon-failed">!</span>
+                            </div>
+                            <div class="metric-value" id="failedTransactions">—</div>
+                            <div class="metric-caption">Unsuccessful payments</div>
+                        </article>
+
+                        <article class="metric-card">
+                            <div class="metric-top">
+                                <span class="metric-label">Pending</span>
+                                <span class="metric-icon icon-pending">◷</span>
+                            </div>
+                            <div class="metric-value" id="pendingTransactions">—</div>
+                            <div class="metric-caption">Awaiting completion</div>
+                        </article>
+                    </div>
+                </section>
+
+                <section class="analytics-grid section-block">
+                    <article class="panel-card status-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <p class="section-kicker">TRANSACTION MIX</p>
+                                <h3>Status distribution</h3>
+                            </div>
+                            <span class="panel-icon">◒</span>
+                        </div>
+
+                        <div class="status-summary">
+                            <div class="status-total" id="statusTotal">—</div>
+                            <div class="muted-copy">Total transactions</div>
+                        </div>
+
+                        <div class="status-track" aria-label="Transaction status distribution">
+                            <span class="status-segment segment-success" id="successSegment"></span>
+                            <span class="status-segment segment-failed" id="failedSegment"></span>
+                            <span class="status-segment segment-pending" id="pendingSegment"></span>
+                            <span class="status-segment segment-refunded" id="refundedSegment"></span>
+                        </div>
+
+                        <div class="legend-list">
+                            <div><span class="legend-dot dot-success"></span>Successful
+                                <strong id="successLegend">0</strong></div>
+                            <div><span class="legend-dot dot-failed"></span>Failed
+                                <strong id="failedLegend">0</strong></div>
+                            <div><span class="legend-dot dot-pending"></span>Pending
+                                <strong id="pendingLegend">0</strong></div>
+                            <div><span class="legend-dot dot-refunded"></span>Refunded
+                                <strong id="refundedLegend">0</strong></div>
+                        </div>
+                    </article>
+                    <!--
+                    <article class="panel-card methods-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <p class="section-kicker">PAYMENT CHANNELS</p>
+                                <h3>Payment methods</h3>
+                            </div>
+                            <span class="panel-icon">⌁</span>
+                        </div>
+
+                        <div class="method-row">
+                            <span class="method-symbol upi-symbol">U</span>
+                            <div class="method-info">
+                                <strong>UPI</strong>
+                                <small>Actual method used</small>
+                            </div>
+                            <div class="method-count">
+                                <strong>—</strong>
+                                <small>Unavailable</small>
+                            </div>
+                        </div>
+
+                        <div class="method-row">
+                            <span class="method-symbol card-symbol">▭</span>
+                            <div class="method-info">
+                                <strong>Card</strong>
+                                <small>Actual method used</small>
+                            </div>
+                            <div class="method-count">
+                                <strong>—</strong>
+                                <small>Unavailable</small>
+                            </div>
+                        </div>
+
+                        <div class="data-note">
+                            <span>i</span>
+                            Payment method details are not included in the current merchant transactions API response.
+                        </div>
+                    </article> -->
+                </section>
+
+                <section class="section-block" id="transactions">
+                    <div class="section-heading transactions-heading">
+                        <div>
+                            <p class="section-kicker">PAYMENT ACTIVITY</p>
+                            <h2>Recent transactions</h2>
+                            <p class="muted-copy">Review payment requests and manage eligible refunds.</p>
+                        </div>
+                        <div class="table-controls">
+                            <input type="search" id="transactionSearch"
+                                   placeholder="Search payment ID…" aria-label="Search transactions">
+                            <select id="statusFilter" aria-label="Filter by status">
+                                <option value="ALL">All statuses</option>
+                                <option value="SUCCESS">Successful</option>
+                                <option value="FAILED">Failed</option>
+                                <option value="PENDING">Pending</option>
+                                <option value="REFUNDED">Refunded</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="panel-card table-card">
+                        <div class="table-scroll">
+                            <table class="transactions-table">
+                                <thead>
+                                    <tr>
+                                        <th>Payment ID</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Error</th>
+                                        <th>Date</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactionsBody">
+                                    <tr><td colspan="6" class="table-empty">Loading transactions…</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="table-footer">
+                            <span id="transactionCount">Loading records…</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="section-block tools-grid" id="payment-tools">
+                    <article class="panel-card tool-card">
+                        <div class="tool-heading">
+                            <div>
+                                <p class="section-kicker">ACCEPT PAYMENTS</p>
+                                <h3>Create payment request</h3>
+                            </div>
+                            <span class="panel-icon">＋</span>
+                        </div>
+                        <p class="muted-copy">Generate a secure checkout link to request a payment.</p>
+
+                        <form id="paymentForm" novalidate>
+                            <label for="paymentAmount">Payment amount (INR)</label>
+                            <div class="amount-input-wrap">
+                                <span>₹</span>
+                                <input type="number" id="paymentAmount" min="1" step="0.01"
+                                       placeholder="0.00" required>
+                            </div>
+
+                            <div class="field-label">Available payment methods</div>
+                            <div class="method-checkboxes">
+                                <label class="check-option">
+                                    <input type="checkbox" id="enableUpi" checked>
+                                    <span>UPI</span>
+                                </label>
+                                <label class="check-option">
+                                    <input type="checkbox" id="enableCard" checked>
+                                    <span>Card</span>
+                                </label>
+                            </div>
+
+                            <button class="primary-button" id="createPaymentBtn" type="submit">
+                                Create payment link <span>→</span>
+                            </button>
+                            <div id="paymentMessage" class="inline-message" role="status"></div>
+                        </form>
+
+                        <div class="generated-link" id="checkoutSection" hidden>
+                            <label for="checkoutLink">Your checkout link</label>
+                            <div class="copy-field">
+                                <input type="text" id="checkoutLink" readonly>
+                                <button type="button" id="copyLinkBtn" class="secondary-button">Copy</button>
+                            </div>
+                            <button type="button" id="openLinkBtn" class="text-button">Open checkout link ↗</button>
+                        </div>
+                    </article>
+                    
+                    <!--API key generating and using existing api key-->    
+                    <article class="panel-card tool-card api-card" id="api-access">
+                        <div class="tool-heading">
+                            <div>
+                                <p class="section-kicker">DEVELOPER ACCESS</p>
+                                <h3>API key</h3>
+                            </div>
+                            <span class="panel-icon">⌘</span>
+                        </div>
+
+                        <p class="muted-copy api-intro">
+                            Enter your merchant API key to activate your payment creation.
+                        </p>
+
+                        <div class="api-key-field">
+                            <div class="api-key-label-row">
+                                <label for="apiKeyInput">Your merchant API key</label>
+                                <span class="api-key-secure">
+                                    <span class="api-secure-dot"></span>
+                                    Private
+                                </span>
+                            </div>
+
+                            <div class="api-key-input-wrap">
+                                <input
+                                    type="password"
+                                    id="apiKeyInput"
+                                    placeholder="Paste your API key here"
+                                    autocomplete="off"
+                                    autocapitalize="off"
+                                    spellcheck="false"
+                                    aria-describedby="apiKeyHint keyMessage"
+                                >
+
+                                <button
+                                    type="button"
+                                    id="showKeyBtn"
+                                    class="api-action-button"
+                                    aria-label="Show API key"
+                                >Show</button>
+
+                                <button
+                                    type="button"
+                                    id="copyKeyBtn"
+                                    class="api-action-button"
+                                    aria-label="Copy API key"
+                                >Copy</button>
+                            </div>
+
+                            <p class="api-key-hint" id="apiKeyHint">
+                                You need to enter your API key again if you refresh the page
+                            </p>
+                        </div>
+
+                        <div class="api-divider">
+                            <span>HAVEN"T GENERATED API KEY YET?</span>
+                        </div>
+
+                        <button
+                            class="primary-button api-generate-button"
+                            id="generateKeyBtn"
+                            type="button"
+                        >
+                            <span>Generate API key</span>
+                            <span aria-hidden="true">→</span>
+                        </button>
+
+                        <p class="api-generation-note">
+                            Your merchant API key can only be generated once.
+                            Store it securely after generation.
+                        </p>
+
+                        <div
+                            id="keyMessage"
+                            class="inline-message"
+                            role="status"
+                            aria-live="polite"
+                        ></div>
+                    </article>
+
+
+                </section>
+
+                <footer class="page-footer">
+                    <span>© <span id="footerYear"></span> NBD Payments</span>
+                    <span>Merchant portal · Payment simulator</span>
+                </footer>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/merchant/dashboard/dashboard.js"></script>
+</body>
+</html>

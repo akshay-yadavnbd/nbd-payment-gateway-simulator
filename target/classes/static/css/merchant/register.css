@@ -1,0 +1,325 @@
+.register-form-wrapper {
+    max-width: 460px;
+}
+
+.register-page .brand-message {
+    margin-top: clamp(65px, 10vh, 110px);
+}
+
+.register-page .brand-message h1 {
+    max-width: 440px;
+}
+
+.register-benefits {
+    display: grid;
+    gap: 17px;
+    margin-top: 38px;
+}
+
+.benefit-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #d4def0;
+    font-size: 13px;
+}
+
+.benefit-icon {
+    width: 23px;
+    height: 23px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(130, 175, 255, 0.45);
+    border-radius: 50%;
+    color: #9cbbff;
+    font-size: 12px;
+}
+
+.registration-progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 35px;
+}
+
+.progress-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #9aa3b3;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.progress-number {
+    width: 27px;
+    height: 27px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #dce2ec;
+    border-radius: 50%;
+    color: #8993a5;
+    background: #fff;
+    font-size: 11px;
+}
+
+.progress-step.active {
+    color: var(--auth-blue);
+}
+
+.progress-step.active .progress-number {
+    border-color: var(--auth-blue);
+    color: #fff;
+    background: var(--auth-blue);
+}
+
+.progress-step.complete {
+    color: var(--auth-success);
+}
+
+.progress-step.complete .progress-number {
+    border-color: #b8e5d1;
+    color: var(--auth-success);
+    background: #effaf4;
+}
+
+.progress-line {
+    height: 1px;
+    flex: 1;
+    min-width: 15px;
+    background: #e2e7ef;
+}
+
+.progress-line.complete {
+    background: #7ccba7;
+}
+
+.step-heading {
+    margin-bottom: 25px;
+}
+
+.step-heading h3,
+.forgot-heading h3 {
+    margin: 0;
+    color: var(--auth-text);
+    font-size: 19px;
+    letter-spacing: -0.4px;
+}
+
+.step-heading p {
+    margin: 9px 0 0;
+    color: var(--auth-muted);
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+.register-page .auth-form {
+    gap: 20px;
+}
+
+.register-page .field-hint {
+    color: #929cad;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.verification-sent {
+    margin-top: 27px;
+    padding: 24px;
+    border: 1px solid #dfe7f5;
+    border-radius: 12px;
+    background: #f8faff;
+    text-align: center;
+}
+
+.verification-icon {
+    width: 49px;
+    height: 49px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 15px;
+    border-radius: 50%;
+    color: var(--auth-blue);
+    background: #eaf0ff;
+    font-size: 21px;
+}
+
+.verification-sent h3 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.verification-sent p {
+    color: #69758a;
+    font-size: 12px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+.verification-sent .verification-hint {
+    margin-top: 12px;
+    color: #929cad;
+}
+
+.verification-sent .text-button {
+    margin-top: 8px;
+}
+
+.verified-status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 27px;
+    padding: 13px 15px;
+    border: 1px solid #d5ecdf;
+    border-radius: 9px;
+    background: #f2faf5;
+}
+
+.verified-check {
+    width: 29px;
+    height: 29px;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    color: #16845b;
+    background: #dff4e8;
+    font-size: 13px;
+}
+
+.verified-status div {
+    display: grid;
+    gap: 3px;
+}
+
+.verified-status strong {
+    color: #176b4a;
+    font-size: 12px;
+}
+
+.verified-status span:last-child {
+    color: #648273;
+    font-size: 11px;
+}
+
+.registration-success-icon {
+    width: 64px;
+    height: 64px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 25px;
+    border-radius: 50%;
+    color: #16845b;
+    background: #e3f6eb;
+    font-size: 29px;
+}
+
+.success-heading h3 {
+    margin: 0;
+    font-size: 27px;
+    line-height: 1.25;
+    letter-spacing: -0.8px;
+}
+
+.success-heading p {
+    margin: 12px 0 25px;
+    color: var(--auth-muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.merchant-reference {
+    display: grid;
+    gap: 7px;
+    margin-bottom: 25px;
+    padding: 16px;
+    border: 1px solid var(--auth-border);
+    border-radius: 9px;
+    background: #fafbfe;
+}
+
+.merchant-reference span {
+    color: #929cad;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.merchant-reference strong {
+    color: var(--auth-text);
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.success-login-link {
+    color: white;
+}
+
+@media (max-width: 900px) {
+    .register-page .brand-message {
+        margin-top: 65px;
+    }
+
+    .register-benefits {
+        margin-top: 25px;
+    }
+}
+
+@media (max-width: 680px) {
+    .register-page .auth-mobile-brand {
+        margin-bottom: 45px;
+    }
+
+    .registration-progress {
+        margin-bottom: 29px;
+    }
+
+    .progress-step {
+        font-size: 10px;
+    }
+
+    .register-page .auth-form {
+        gap: 19px;
+    }
+}
+
+@media (max-width: 370px) {
+    .registration-progress {
+        gap: 7px;
+    }
+
+    .progress-step {
+        gap: 5px;
+    }
+}
+
+.change-email-button {
+    display: block;
+    margin: 16px auto 0;
+    padding: 10px 16px;
+    border: 1px solid #d7deea;
+    border-radius: 8px;
+    background: #fff;
+    color: #263b63;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.change-email-button:hover {
+    background: #f4f7fc;
+    border-color: #9aaccb;
+}
+
+.change-email-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.change-email-button[hidden] {
+    display: none;
+}
