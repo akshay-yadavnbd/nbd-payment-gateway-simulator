@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 — Page Not Found | NBD Payments</title>
+    <link rel="stylesheet" href="/css/error.css">
+</head>
+<body>
+
+<header class="error-header">
+    <div class="error-brand">NBD <span>Payments</span></div>
+</header>
+
+<main class="error-main">
+    <section class="error-card">
+        <p class="error-code">404</p>
+        <h1>Page not found</h1>
+        <p class="error-description">
+            The page you're looking for doesn't exist, may have moved,
+            or the URL may be incorrect. Check the address and try again.
+        </p>
+
+        <div class="error-actions">
+            <a class="error-button primary" href="/merchant/login.html">
+                Back to Login
+            </a>
+            <button class="error-button" onclick="history.back()">
+                Go Back
+            </button>
+        </div>
+    </section>
+</main>
+
+<footer class="error-footer">
+    © <span id="year"></span> NBD Payments. All rights reserved.
+</footer>
+
+<script>
+    document.getElementById("year").textContent =
+        new Date().getFullYear();
+</script>
+
+</body>
+</html>

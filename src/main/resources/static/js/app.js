@@ -27,23 +27,23 @@ async function api(url, options = {}) {
 
         // Redirect only for session authentication failures.
         if (response.status === 401) {
-
             if (
                 window.location.pathname === "/admin.html" &&
                 isAdminSessionRequest
             ) {
-                window.location.replace(
-                    "/admin.html?sessionExpired=true"
-                );
-            }
+                window.location.replace("/admin.html?sessionExpired=true");
 
-            else if (
+            } else if (
                 window.location.pathname === "/merchant.html" &&
                 isMerchantSessionRequest
             ) {
-                window.location.replace(
-                    "/merchant.html?sessionExpired=true"
-                );
+                window.location.replace("/merchant.html?sessionExpired=true");
+
+            } else if (
+                window.location.pathname === "/merchant/dashboard.html" &&
+                isMerchantSessionRequest
+            ) {
+                window.location.replace("/merchant/login.html?sessionExpired=true");
             }
         }
 
@@ -64,7 +64,9 @@ async function api(url, options = {}) {
             }
         }
 
-        throw new Error(errorMessage);
+        const error = new Error(errorMessage);
+        error.status = response.status;
+        throw error;
     }
 
     return data;

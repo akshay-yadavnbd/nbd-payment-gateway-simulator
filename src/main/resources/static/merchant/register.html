@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101b35">
+
+    <title>Create merchant account | NBD Payments</title>
+
+    <link rel="stylesheet" href="/css/merchant/auth.css">
+    <link rel="stylesheet" href="/css/merchant/register.css">
+</head>
+
+<body class="auth-page register-page">
+
+    <main class="auth-layout">
+
+        <aside class="auth-brand-panel">
+            <div class="brand-content">
+
+                <a class="brand-logo" href="/merchant/login.html">
+                    <span class="brand-mark">N</span>
+                    <span>NBD <strong>Payments</strong></span>
+                </a>
+
+                <div class="brand-message">
+                    <span class="eyebrow">GET STARTED</span>
+
+                    <h1>
+                        Your business.
+                        <span>Connected.</span>
+                    </h1>
+
+                    <p>
+                        Set up your merchant account and get access
+                        to a simpler way to manage your payment operations.
+                    </p>
+                </div>
+
+                <div class="register-benefits">
+                    <div class="benefit-item">
+                        <span class="benefit-icon">✓</span>
+                        <span>Manage your payment activity</span>
+                    </div>
+
+                    <div class="benefit-item">
+                        <span class="benefit-icon">✓</span>
+                        <span>Track transactions in one place</span>
+                    </div>
+
+                    <div class="benefit-item">
+                        <span class="benefit-icon">✓</span>
+                        <span>Secure merchant account access</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="brand-footer">
+                <span>Secure merchant onboarding</span>
+                <span>© 2026 NBD Payments</span>
+            </div>
+        </aside>
+
+        <section class="auth-main">
+
+            <div class="auth-mobile-brand">
+                <span class="brand-mark">N</span>
+                <span>NBD <strong>Payments</strong></span>
+            </div>
+
+            <div class="auth-form-wrapper register-form-wrapper">
+
+                <div class="auth-heading">
+                    <span class="eyebrow">MERCHANT ONBOARDING</span>
+                    <h2>Create your account</h2>
+                    <p>
+                        Complete these steps to register your business.
+                    </p>
+                </div>
+
+                <div class="registration-progress">
+                    <div class="progress-step active" id="progressStep1">
+                        <span class="progress-number">1</span>
+                        <span>Verify email</span>
+                    </div>
+
+                    <span class="progress-line" id="progressLine"></span>
+
+                    <div class="progress-step" id="progressStep2">
+                        <span class="progress-number">2</span>
+                        <span>Business details</span>
+                    </div>
+                </div>
+
+                <div id="registrationMessage"
+                     class="auth-message"
+                     role="status"
+                     aria-live="polite"
+                     hidden>
+                </div>
+
+                <!-- STEP 1: EMAIL VERIFICATION -->
+
+                <section id="verificationStep">
+
+                    <div class="step-heading">
+                        <h3>Verify your business email</h3>
+                        <p>
+                            We'll send a verification link to confirm
+                            that you own this email address.
+                        </p>
+                    </div>
+
+                    <form id="verificationForm" class="auth-form">
+
+                        <div class="form-field">
+                            <label for="verificationEmail">
+                                Business email
+                            </label>
+
+                            <input
+                                id="verificationEmail"
+                                type="email"
+                                placeholder="name@company.com"
+                                maxlength="254"
+                                autocomplete="email"
+                                required
+                            >
+                        </div>
+
+                        <button
+                            type="submit"
+                            id="verifyEmailBtn"
+                            class="primary-button">
+                            <span class="button-label">Send verification link</span>
+                            <span class="button-arrow" aria-hidden="true">→</span>
+                        </button>
+
+                    </form>
+
+                    <div id="verificationSentPanel"
+                         class="verification-sent"
+                         hidden>
+
+                        <div class="verification-icon">✉</div>
+
+                        <h3>Check your inbox</h3>
+
+                        <p id="verificationSentText">
+                            We've sent a verification link to your email.
+                        </p>
+
+                        <p class="verification-hint">
+                            Open the link in the email to continue
+                            your registration.
+                        </p>
+
+                        <button
+                            type="button"
+                            id="resendVerificationBtn"
+                            class="text-button">
+                            Resend verification email
+                        </button>
+
+                    </div>
+
+                </section>
+
+                <!-- STEP 2: MERCHANT DETAILS -->
+
+                <section id="registrationStep" hidden>
+
+                    <div class="verified-status">
+                        <span class="verified-check">✓</span>
+                        <div>
+                            <strong>Email verified</strong>
+                            <span>Your email address has been confirmed.</span>
+                        </div>
+                    </div>
+
+                    <div class="step-heading">
+                        <h3>Business details</h3>
+                        <p>
+                            Enter your business name and create
+                            your merchant account password.
+                        </p>
+                    </div>
+
+                    <form id="registerForm" class="auth-form">
+
+                        <div class="form-field">
+                            <label for="businessName">Business name</label>
+
+                            <input
+                                id="businessName"
+                                type="text"
+                                placeholder="Enter your registered business name"
+                                maxlength="150"
+                                autocomplete="organization"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-field">
+                            <label for="registerEmail">
+                                Verified business email
+                            </label>
+
+                            <input
+                                id="registerEmail"
+                                type="email"
+                                readonly
+                                required
+                            >
+
+                            <span class="field-hint">
+                                This email was verified and cannot be changed here.
+                            </span>
+                        </div>
+
+                        <div class="form-field">
+                            <div class="field-heading">
+                                <label for="registerPassword">
+                                    Create password
+                                </label>
+
+                                <button
+                                    type="button"
+                                    class="text-button"
+                                    id="toggleRegisterPassword">
+                                    Show
+                                </button>
+                            </div>
+
+                            <input
+                                id="registerPassword"
+                                type="password"
+                                placeholder="Create a secure password"
+                                minlength="8"
+                                maxlength="72"
+                                autocomplete="new-password"
+                                required
+                            >
+
+                            <span class="field-hint">
+                                Use at least 8 characters.
+                            </span>
+                        </div>
+
+                        <button
+                            type="submit"
+                            id="registerBtn"
+                            class="primary-button">
+                            <span class="button-label">Create merchant account</span>
+                            <span class="button-arrow" aria-hidden="true">→</span>
+                        </button>
+
+                    </form>
+
+                    <button
+                        type="button"
+                        id="changeRegistrationEmailBtn"
+                        class="change-email-button"
+                        hidden
+                    >
+                        Use a different email
+                    </button>
+
+                </section>
+
+                <!-- REGISTRATION SUCCESS -->
+
+                <section id="registrationSuccess" hidden>
+
+                    <div class="registration-success-icon">✓</div>
+
+                    <div class="success-heading">
+                        <span class="eyebrow">REGISTRATION COMPLETE</span>
+                        <h3>Your account has been created.</h3>
+                        <p>
+                            Your merchant registration was submitted successfully.
+                            Your account status is subject to admin approval.
+                        </p>
+                    </div>
+
+                    <div class="merchant-reference">
+                        <span>MERCHANT ID</span>
+                        <strong id="merchantIdResult">—</strong>
+                    </div>
+
+                    <a href="/merchant/login.html"
+                       class="primary-button success-login-link">
+                        Continue to sign in
+                        <span class="button-arrow" aria-hidden="true">→</span>
+                    </a>
+
+                </section>
+
+                <div class="auth-divider">
+                    <span></span>
+                    <small>ALREADY REGISTERED?</small>
+                    <span></span>
+                </div>
+
+                <a href="/merchant/login.html"
+                   class="secondary-button">
+                    Sign in to your account
+                </a>
+
+                <p class="auth-legal">
+                    By creating an account, you agree to the applicable
+                    terms and privacy policies of NBD Payments.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/merchant/auth/register.js"></script>
+
+</body>
+</html>

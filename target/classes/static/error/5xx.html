@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Server Error | NBD Payments</title>
+    <link rel="stylesheet" href="/css/error.css">
+</head>
+<body>
+
+<header class="error-header">
+    <div class="error-brand">NBD <span>Payments</span></div>
+</header>
+
+<main class="error-main">
+    <section class="error-card">
+        <p class="error-code">500</p>
+        <h1>Something went wrong</h1>
+        <p class="error-description">
+            We're experiencing a temporary problem processing your request.
+            Please try again in a moment.
+        </p>
+
+        <div class="error-actions">
+            <button class="error-button primary" onclick="location.reload()">
+                Try Again
+            </button>
+            <a class="error-button" href="/merchant/login.html">
+                Back to Login
+            </a>
+        </div>
+    </section>
+</main>
+
+<footer class="error-footer">
+    © <span id="year"></span> NBD Payments. All rights reserved.
+</footer>
+
+<script>
+    document.getElementById("year").textContent =
+        new Date().getFullYear();
+</script>
+
+</body>
+</html>
