@@ -50,11 +50,15 @@ The merchant then verifies the payment directly through the NBD Payments API bef
 - Predefined success and failure scenarios.
 - Payment attempt tracking.
 - Five-attempt payment limit.
-- Fifteen-minute checkout expiry.
+- Fifteen-minute payment and checkout expiry.
+- Automatic expiration of payments that remain `PENDING` beyond 15 minutes.
+- Scheduled expiration checks every 30 seconds.
 - Idempotent payment creation.
 - Merchant-specific payment status verification.
 - Trusted return URL validation.
 - Transaction history and merchant dashboard.
+- Merchant dashboard payment overview, status distribution, and transaction filtering across payment statuses.
+- Expired payment tracking in the merchant dashboard.
 - Payment refund simulation.
 
 ---
@@ -76,7 +80,7 @@ NBD Payments follows a redirect-based hosted checkout architecture.
 9. The customer enters card details on the NBD-hosted checkout page.
 10. NBD Payments evaluates the card against its predefined test scenarios.
 11. NBD Payments updates the payment and payment-attempt records.
-12. After a successful payment or terminal failure, the customer is redirected to the registered merchant return URL.
+12. If the payment succeeds or reaches a terminal failure, the customer is redirected to the registered merchant return URL. A payment that remains pending beyond its 15-minute lifetime is automatically marked `EXPIRED`.
 13. The merchant frontend extracts the payment ID.
 14. The merchant backend independently verifies the payment using the NBD Payments API.
 15. The merchant confirms the order only after successful verification.
@@ -141,6 +145,14 @@ NBD Payments follows a redirect-based hosted checkout architecture.
                     | Confirm order only on SUCCESS
                     v
              MERCHANT APPLICATION
+
+          BACKGROUND EXPIRATION SCHEDULER
+                    |
+                    | Checks every 30 seconds
+                    | Expires PENDING payments
+                    | older than 15 minutes
+                    v
+              PAYMENT STATUS: EXPIRED
 ```
 
 ### Important distinction
@@ -320,7 +332,8 @@ Both headers are required.
 {
   "amountPaise": 150000,
   "currency": "INR",
-  "returnUrl": "https://merchant.example.com/nbd-payment-return"
+  "returnUrl": "https://merchant.example.com/nbd-payment-return",
+  "paymentMethods": ["CARD", "UPI"]
 }
 ```
 
@@ -331,6 +344,7 @@ Both headers are required.
 | amountPaise | Long | Yes | Payment amount in paise |
 | currency | String | Yes | Currently supports INR only |
 | returnUrl | String | No | Must match the registered merchant return URL when supplied |
+| paymentMethods | Array of strings | As supported by the request | Enabled payment methods for the checkout, such as `CARD` and `UPI` |
 
 **Amount validation**
 
@@ -551,6 +565,18 @@ GET /api/v1/payments/PAY-XXXXXXXX
 }
 ```
 
+**Expired payment response**
+
+```json
+{
+  "paymentId": "PAY-XXXXXXXX",
+  "amountPaise": 150000,
+  "currency": "INR",
+  "status": "EXPIRED",
+  "errorCode": null
+}
+```
+
 The API verifies that the payment belongs to the merchant associated with the supplied API key.
 
 If the payment does not belong to that merchant, it is not returned as that merchant's payment.
@@ -567,6 +593,8 @@ Before confirming an order, validate all of the following:
 
 Only then should the merchant finalize the order.
 
+If the verified status is `EXPIRED`, do not finalize the order or reuse the expired checkout. Create a new payment if the customer wants to retry.
+
 ---
 
 ## 7. Payment Statuses and Attempts
@@ -579,6 +607,24 @@ Only then should the merchant finalize the order.
 | SUCCESS | Payment completed successfully |
 | FAILED | Payment reached a terminal failure |
 | REFUNDED | Successful payment was refunded |
+| EXPIRED | Payment remained `PENDING` beyond the 15-minute payment lifetime |
+
+### Automatic payment expiration
+
+NBD Payments automatically expires payments that remain in `PENDING` status for more than 15 minutes after creation.
+
+The expiration process works as follows:
+
+1. A payment is created with status `PENDING`.
+2. Its 15-minute lifetime is measured from the payment creation time.
+3. A scheduled background process checks for expired pending payments every 30 seconds.
+4. Payments whose creation time is more than 15 minutes old are updated to `EXPIRED`.
+5. The payment's `updatedAt` timestamp is updated when the expiration transition occurs.
+6. An expired payment cannot be used to complete checkout. Create a new payment for another checkout attempt.
+
+Only payments that are still `PENDING` are expired by this process. Payments that have already reached `SUCCESS`, `FAILED`, or `REFUNDED` are not changed by the expiration scheduler.
+
+Because expiration is performed by a scheduled process, the status transition may occur slightly after the 15-minute threshold.
 
 ### Attempt statuses
 
@@ -593,12 +639,13 @@ Only then should the merchant finalize the order.
 NBD Payments currently implements the following rules:
 
 - Maximum five card payment attempts per payment.
-- A checkout token expires after 15 minutes from payment creation.
+- A payment checkout has a 15-minute lifetime measured from payment creation.
 - Successful payment immediately changes the payment status to `SUCCESS`.
 - A failed attempt before the fifth attempt keeps the payment status `PENDING`.
 - The fifth unsuccessful attempt changes the payment status to `FAILED`.
-- Once payment succeeds or reaches terminal failure, it cannot be processed again.
-- A new payment must be created if the customer needs another payment link after terminal failure.
+- A payment that remains `PENDING` beyond 15 minutes is automatically changed to `EXPIRED` by the scheduled expiration process.
+- `SUCCESS`, `FAILED`, `REFUNDED`, and `EXPIRED` are terminal payment states.
+- An expired payment cannot be processed again. Create a new payment if another checkout is required.
 
 ### Example attempt progression
 
@@ -705,7 +752,8 @@ async function createNbdPayment({
       body: JSON.stringify({
         amountPaise,
         currency: 'INR',
-        returnUrl: process.env.NBD_RETURN_URL
+        returnUrl: process.env.NBD_RETURN_URL,
+        paymentMethods: ['CARD', 'UPI']
       })
     }
   );
@@ -848,10 +896,47 @@ if (payment.status === 'SUCCESS') {
   // Mark the payment attempt as failed.
 } else if (payment.status === 'REFUNDED') {
   // Apply the merchant's refund/order policy.
+} else if (payment.status === 'EXPIRED') {
+  // Do not finalize the order. Require a new payment for another checkout.
 }
 ```
 
 The merchant must implement order finalization in its own application and make it idempotent to prevent duplicate orders.
+
+### Merchant dashboard
+
+The merchant portal provides an overview of payment activity and transaction management.
+
+**Payment overview**
+
+- Total transactions.
+- Successful payments.
+- Failed payments.
+- Pending payments.
+- Expired payments.
+
+**Transaction mix**
+
+- Status distribution across `SUCCESS`, `FAILED`, `PENDING`, `REFUNDED`, and `EXPIRED`.
+- Transaction counts for each payment status.
+
+**Recent transactions**
+
+- Payment ID.
+- Transaction amount.
+- Payment status.
+- Error information.
+- Creation date.
+- Eligible refund actions.
+
+**Transaction management**
+
+- Search transactions by payment ID.
+- Filter transactions by payment status.
+- View expired payment records.
+- Initiate eligible full refunds for successful payments.
+
+The dashboard retrieves merchant-specific transaction information from the backend APIs.
 
 ---
 
@@ -1007,15 +1092,30 @@ A payment that remains pending after an earlier failed card attempt is still eli
 
 ### Scenario D: Expired checkout
 
-A checkout token is valid for 15 minutes from payment creation.
+A payment has a 15-minute lifetime measured from its creation time. If it remains `PENDING` beyond that period, the scheduled expiration process changes its status to `EXPIRED`.
 
-If the customer attempts to use an expired checkout:
+The expiration scheduler checks for expired pending payments every 30 seconds, so the status transition may happen slightly after the 15-minute threshold.
+
+An attempt to use an expired checkout is rejected. The merchant should create a new payment rather than reusing the expired checkout.
+
+### Scenario E: Automatic payment expiration
+
+1. Merchant creates a payment.
+2. NBD Payments creates the payment with status `PENDING`.
+3. The customer does not complete checkout.
+4. More than 15 minutes pass from payment creation.
+5. The background expiration scheduler identifies the pending payment.
+6. The payment status changes to `EXPIRED`.
+7. The expired payment is available in the merchant transaction history and dashboard.
+8. The merchant creates a new payment if the customer wants to retry.
+
+Expected final payment status:
 
 ```text
-HTTP 410 - Checkout expired
+EXPIRED
 ```
 
-The merchant should create a new payment rather than reusing the expired checkout.
+An expired payment cannot be reused for another checkout.
 
 ---
 
@@ -1050,7 +1150,7 @@ The merchant should create a new payment rather than reusing the expired checkou
 - [ ] Merchant return page implemented.
 - [ ] Payment ID extracted from return URL.
 - [ ] Merchant backend verification triggered.
-- [ ] Success, failure, and pending states handled.
+- [ ] Success, failure, pending, and expired states handled.
 - [ ] Order confirmation displayed only after successful verification.
 
 ### Testing
@@ -1061,6 +1161,12 @@ The merchant should create a new payment rather than reusing the expired checkou
 - [ ] Other predefined failure scenarios tested.
 - [ ] Five-attempt limit tested.
 - [ ] Checkout expiry tested.
+- [ ] Pending payment transitions to `EXPIRED` after the 15-minute lifetime.
+- [ ] Successful, failed, and refunded payments are not changed by the expiration scheduler.
+- [ ] Expired checkout cannot be processed again.
+- [ ] Expired status returned correctly by the payment verification API.
+- [ ] Expired payments appear correctly in the merchant dashboard and transaction history.
+- [ ] Expired transaction filter and status-distribution counts tested.
 - [ ] Duplicate payment creation tested.
 - [ ] Payment verification tested.
 - [ ] Failed payment does not create a paid order.
@@ -1075,7 +1181,8 @@ NBD Payments is currently a simulator and has the following limitations:
 - Only INR is supported.
 - Minimum payment amount is ₹1.00.
 - Payments are simulated using predefined test card numbers.
-- Checkout sessions expire after 15 minutes.
+- Payments that remain `PENDING` beyond 15 minutes automatically transition to `EXPIRED`.
+- The expiration scheduler checks for expired pending payments every 30 seconds.
 - Maximum five card attempts per payment.
 - No real banking or card-network authorization.
 - No real fund transfer or settlement.
