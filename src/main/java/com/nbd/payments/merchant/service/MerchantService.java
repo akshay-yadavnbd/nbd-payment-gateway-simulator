@@ -70,6 +70,12 @@ public class MerchantService {
             );
         }
 
+        if (normalizedBusinessName.length() < 3) {
+            throw new IllegalArgumentException(
+                "Business name is too short"
+            );
+        }
+
         String normalizedEmail = email.trim()
                 .toLowerCase(Locale.ROOT);
 

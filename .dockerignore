@@ -1,0 +1,9 @@
+.git
+.gitignore
+target/
+.env
+.env.*
+*.log
+classpath.txt
+.idea/
+.vscode/

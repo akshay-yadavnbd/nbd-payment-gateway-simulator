@@ -86,7 +86,7 @@ public class MerchantPasswordRecoveryService {
         String baseUrl = appBaseUrl.replaceAll("/+$", "");
 
         String resetLink = baseUrl
-                + "/merchant.html?resetToken="
+                + "/merchant/reset-password.html?resetToken="
                 + java.net.URLEncoder.encode(
                         rawToken,
                         StandardCharsets.UTF_8
