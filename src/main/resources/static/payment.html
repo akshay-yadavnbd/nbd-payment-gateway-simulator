@@ -758,6 +758,39 @@
         result.querySelector(".result-description").textContent = message;
     }
 
+
+    function showPaymentResult(success, description) {
+        paymentCompleted = true;
+        closePaymentForm();
+
+        generateQrButton.disabled = true;
+
+        document.getElementById("checkoutContent").classList.add("hidden");
+        document.getElementById("checkoutClosed").classList.remove("hidden");
+
+        const result = document.querySelector(
+            "#checkoutClosed .result-panel"
+        );
+
+        result.classList.add("visible");
+        result.classList.toggle("failed", !success);
+
+        result.querySelector(".result-icon").textContent =
+            success ? "✓" : "!";
+
+        result.querySelector(".result-title").textContent =
+            success ? "Payment successful" : "Payment failed";
+
+        const merchantName = checkoutDetails?.merchantName || "Merchant";
+        const amount = checkoutDetails
+            ? formatAmount(checkoutDetails.amountPaise)
+            : "";
+
+        result.querySelector(".result-description").textContent =
+            `${description} ${merchantName} · ${amount}`;
+    }
+
+
     function selectPaymentMethod(method) {
         if (paymentClosed || paymentCompleted || upiSessionData) {
             return;
@@ -849,46 +882,55 @@
                 }
             );
 
+                        
             if (result.status === "SUCCESS") {
-            paymentCompleted = true;
-            closePaymentForm();
+                paymentCompleted = true;
+                closePaymentForm();
 
-            if (trustedReturnUrl) {
-                payButton.textContent = "Redirecting...";
+                if (trustedReturnUrl) {
+                    payButton.textContent = "Redirecting...";
 
-                setMessage(
-                    "paymentMessage",
-                    "Payment successful. Redirecting...",
-                    "success"
-                );
+                    setMessage(
+                        "paymentMessage",
+                        "Payment successful. Redirecting...",
+                        "success"
+                    );
 
-                setTimeout(() => redirectToMerchant(result.paymentId), 1500);
-            } else {
-                payButton.textContent = "Payment successful";
+                    setTimeout(() => redirectToMerchant(result.paymentId), 1500);
+                } else {
+                    showPaymentResult(
+                        true,
+                        "Your payment has been successfully completed To."
+                    );
+                }
 
-                setMessage(
-                    "paymentMessage",
-                    "Payment successful. Your payment has been completed.",
-                    "success"
-                );
+                return;
             }
 
-            return;
-        }
 
+            
             if (result.status === "FAILED" || result.attemptsRemaining === 0) {
                 paymentCompleted = true;
                 closePaymentForm();
 
-                setMessage(
-                    "paymentMessage",
-                    result.message || "Payment failed.",
-                    "error"
-                );
+                if (trustedReturnUrl) {
+                    setMessage(
+                        "paymentMessage",
+                        result.message || "Payment failed. Redirecting...",
+                        "error"
+                    );
 
-                setTimeout(() => redirectToMerchant(result.paymentId), 1800);
+                    setTimeout(() => redirectToMerchant(result.paymentId), 1800);
+                } else {
+                    showPaymentResult(
+                        false,
+                        result.message || "Your payment could not be completed."
+                    );
+                }
+
                 return;
             }
+
 
             setMessage(
                 "paymentMessage",
@@ -1101,8 +1143,18 @@
         poll();
     }
 
+        
     function showUpiResult(success, errorCode) {
         paymentCompleted = true;
+
+        const description = success
+            ? "Your UPI payment has been successfully processed To."
+            : getUpiFailureMessage(errorCode);
+
+        if (!trustedReturnUrl) {
+            showPaymentResult(success, description);
+            return;
+        }
 
         document.getElementById("timerArea").classList.add("hidden");
         document.getElementById("verificationPanel").classList.remove("visible");
@@ -1119,31 +1171,23 @@
             success ? "Payment successful" : "Payment failed";
 
         document.getElementById("resultDescription").textContent =
-            success
-                ? "The simulated payment has been successfully processed."
-                : getUpiFailureMessage(errorCode);
+            description;
 
-        const returnButton = document.getElementById("returnButton");
-
-        if (success && trustedReturnUrl) {
-            setTimeout(() => {
-                redirectToMerchant(checkoutDetails.paymentId);
-            }, 1800);
-        } else {
-            returnButton.classList.remove("hidden");
-        }
+        setTimeout(() => {
+            redirectToMerchant(checkoutDetails.paymentId);
+        }, 1800);
     }
 
     function getUpiFailureMessage(errorCode) {
         const messages = {
             UPI_INSUFFICIENT_BALANCE: "Insufficient UPI account balance.",
-            UPI_BANK_DECLINED: "The simulated bank transaction was declined.",
-            UPI_APP_UNAVAILABLE: "The simulated UPI service is unavailable.",
-            UPI_LIMIT_EXCEEDED: "The simulated transaction limit was exceeded.",
-            UPI_TECHNICAL_ERROR: "The simulated transaction could not be processed."
+            UPI_BANK_DECLINED: "Bank transaction was declined.",
+            UPI_APP_UNAVAILABLE: "UPI service is unavailable.",
+            UPI_LIMIT_EXCEEDED: "Transaction limit was exceeded.",
+            UPI_TECHNICAL_ERROR: "Transaction could not be processed."
         };
 
-        return messages[errorCode] || "The simulated UPI transaction failed.";
+        return messages[errorCode] || "UPI transaction failed.";
     }
 
     document.getElementById("cardMethodButton")
