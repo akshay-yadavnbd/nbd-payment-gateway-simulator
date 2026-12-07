@@ -1,6 +1,8 @@
 "use strict";
 
 let merchantApiKey = "";
+let merchantApiKeys = [];
+let newlyGeneratedApiKey = "";
 let checkoutUrl = "";
 let transactions = [];
 let pendingIdempotencyKey = null;
@@ -137,37 +139,73 @@ function updateMetricCards(items) {
 
 function renderTransactions(items) {
     const body = $("transactionsBody");
+
     const search = $("transactionSearch").value.trim().toLowerCase();
     const statusFilter = $("statusFilter").value;
+    const methodFilter = $("paymentMethodFilter").value;
 
     const filtered = items.filter(payment => {
+
         const paymentId = String(payment.paymentId || "").toLowerCase();
+
+        // Support either camelCase or snake_case API properties.
+        const method = String(
+            payment.paymentMethod || payment.payment_method || ""
+        ).toUpperCase();
+
         const matchesSearch = paymentId.includes(search);
+
         const matchesStatus = statusFilter === "ALL" ||
             String(payment.status || "").toUpperCase() === statusFilter;
 
-        return matchesSearch && matchesStatus;
+        const matchesMethod = methodFilter === "ALL" ||
+            method === methodFilter;
+
+        return matchesSearch && matchesStatus && matchesMethod;
     });
 
     if (filtered.length === 0) {
         body.innerHTML = `
             <tr>
-                <td colspan="6" class="table-empty">
+                <td colspan="7" class="table-empty">
                     ${items.length === 0
                         ? "No transactions yet. Your payment activity will appear here."
-                        : "No transactions match your search."}
+                        : "No transactions match your filters."}
                 </td>
             </tr>`;
+
         $("transactionCount").textContent = "0 records shown";
         return;
     }
 
     body.innerHTML = filtered.map(payment => {
+
         const status = String(payment.status || "UNKNOWN").toUpperCase();
+
         const paymentId = escapeHtml(payment.paymentId || "—");
+
         const amount = formatAmount(payment.amountPaise);
+
         const errorCode = escapeHtml(payment.errorCode || "—");
+
         const createdAt = escapeHtml(formatDate(payment.createdAt));
+
+        const method = String(
+            payment.paymentMethod || payment.payment_method || ""
+        ).toUpperCase();
+
+        let methodLabel = "Unknown";
+        let methodClass = "method-unknown";
+
+        if (method === "UPI") {
+            methodLabel = "UPI";
+            methodClass = "method-upi";
+        } else if (method === "CARD" ||
+                   method === "CREDIT_CARD" ||
+                   method === "DEBIT_CARD") {
+            methodLabel = "Card";
+            methodClass = "method-card";
+        }
 
         const action = status === "SUCCESS"
             ? `<button class="refund-button"
@@ -179,15 +217,28 @@ function renderTransactions(items) {
 
         return `
             <tr>
-                <td><span class="payment-id">${paymentId}</span></td>
+                <td>
+                    <span class="payment-id">${paymentId}</span>
+                </td>
+
                 <td>${escapeHtml(amount)}</td>
+
+                <td>
+                    <span class="payment-method-badge ${methodClass}">
+                        ${methodLabel}
+                    </span>
+                </td>
+
                 <td>
                     <span class="status-badge ${getStatusClass(status)}">
                         ${escapeHtml(status)}
                     </span>
                 </td>
+
                 <td>${errorCode}</td>
+
                 <td>${createdAt}</td>
+
                 <td>${action}</td>
             </tr>`;
     }).join("");
@@ -234,27 +285,119 @@ async function loadMerchantData() {
     }
 }
 
-async function generateApiKey() {
-    const button = $("generateKeyBtn");
-    const input = $("apiKeyInput");
+function getApiKeyStatus(key) {
+    if (key.revokedAt) return "REVOKED";
 
-    // Prevent another generation attempt if a key is already present.
-    if (input.value.trim()) {
-        showInlineMessage(
-            "keyMessage",
-            "An API key is already available. Use your existing key."
-        );
+    if (key.expiresAt && new Date(key.expiresAt).getTime() <= Date.now()) {
+        return "EXPIRED";
+    }
+
+    return key.active ? "ACTIVE" : "INACTIVE";
+}
+
+function renderApiKeys(keys) {
+    const body = $("apiKeysBody");
+
+    if (!Array.isArray(keys) || keys.length === 0) {
+        body.innerHTML = `
+            <tr>
+                <td colspan="6" class="table-empty">
+                    No API keys found. Create an API key to get started.
+                </td>
+            </tr>`;
         return;
     }
 
-    const confirmed = window.confirm(
-        "Generate your merchant API key? " +
-        "Make sure to copy and store it securely."
-    );
+    body.innerHTML = keys.map(key => {
+        const status = getApiKeyStatus(key);
+        const canRevoke = status === "ACTIVE";
 
-    if (!confirmed) return;
+        const prefix = escapeHtml(key.keyPrefix || "Key");
+        const created = escapeHtml(formatDate(key.createdAt));
+        const expires = escapeHtml(formatDate(key.expiresAt));
+        const lastUsed = escapeHtml(formatDate(key.lastUsedAt));
 
-    setButtonLoading(button, true, "Generating key…");
+        return `
+            <tr>
+                <td><span class="payment-id">${prefix}••••••</span></td>
+                <td>${created}</td>
+                <td>${expires}</td>
+                <td>${lastUsed}</td>
+                <td>
+                    <span class="api-key-status status-${status.toLowerCase()}">
+                        ${status}
+                    </span>
+                </td>
+                <td>
+                    ${canRevoke
+                        ? `<button type="button"
+                                   class="refund-button api-revoke-button"
+                                   data-revoke-key-id="${Number(key.id)}">
+                               Revoke
+                           </button>`
+                        : "—"}
+                </td>
+            </tr>`;
+    }).join("");
+}
+
+async function loadApiKeys() {
+    const body = $("apiKeysBody");
+
+    try {
+        const keys = await api("/api/v1/merchants/api-keys");
+
+        if (!Array.isArray(keys)) {
+            throw new Error("The server returned an invalid API key list.");
+        }
+
+        merchantApiKeys = keys;
+        renderApiKeys(merchantApiKeys);
+
+    } catch (error) {
+        if (
+            error.status === 401 ||
+            /401|unauthorized|full authentication/i.test(error.message)
+        ) {
+            redirectToLogin(true);
+            return;
+        }
+
+        body.innerHTML = `
+            <tr>
+                <td colspan="6" class="table-empty">
+                    ${escapeHtml(error.message || "Unable to load API keys.")}
+                </td>
+            </tr>`;
+    }
+}
+
+function displayNewApiKey(apiKey, message) {
+    newlyGeneratedApiKey = apiKey;
+
+    const panel = $("newApiKeyPanel");
+    const input = $("newApiKeyValue");
+
+    input.value = apiKey;
+    input.type = "password";
+    $("showNewKeyBtn").textContent = "Show";
+
+    panel.hidden = false;
+
+    showInlineMessage("keyMessage", message);
+    panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+async function createApiKey() {
+    const button = $("generateKeyBtn");
+
+    if (!window.confirm(
+        "Create a new API key? The complete secret will be displayed only once."
+    )) {
+        return;
+    }
+
+    setButtonLoading(button, true, "Creating key…");
     showInlineMessage("keyMessage", "");
 
     try {
@@ -265,36 +408,109 @@ async function generateApiKey() {
             headers: csrfHeaders
         });
 
-        if (!result.apiKey) {
-            throw new Error(
-                result.message || "The server did not return an API key."
-            );
+        if (!result || !result.apiKey) {
+            throw new Error(result?.message || "The server did not return an API key.");
         }
 
-        merchantApiKey = result.apiKey;
-        input.value = result.apiKey;
-        input.type = "password";
-
-        $("showKeyBtn").textContent = "Show";
-
-        // Prevent another generation attempt in this page session.
-        button.disabled = true;
-        button.textContent = "API key generated";
-
-        showInlineMessage(
-            "keyMessage",
-            "API key generated successfully. Copy and store it securely."
+        displayNewApiKey(
+            result.apiKey,
+            "API key created. Copy and store the secret securely now."
         );
+
+        await loadApiKeys();
 
     } catch (error) {
         showInlineMessage("keyMessage", error.message, true);
     } finally {
         setButtonLoading(button, false);
+    }
+}
 
-        if (input.value.trim()) {
-            button.disabled = true;
-            button.textContent = "API key generated";
+async function rotateApiKeys() {
+    const button = $("rotateKeyBtn");
+
+    if (!window.confirm(
+        "Rotate your API keys? Existing active keys will remain valid " +
+        "during the backend's 24-hour grace period."
+    )) {
+        return;
+    }
+
+    setButtonLoading(button, true, "Rotating keys…");
+    showInlineMessage("keyMessage", "");
+
+    try {
+        const csrfHeaders = await getCsrfToken("merchants");
+
+        const result = await api("/api/v1/merchants/api-key/rotate", {
+            method: "POST",
+            headers: csrfHeaders
+        });
+
+        if (!result || !result.apiKey) {
+            throw new Error(result?.message || "The server did not return the rotated API key.");
         }
+
+        displayNewApiKey(
+            result.apiKey,
+            "API keys rotated. Your previous active keys have a 24-hour grace period."
+        );
+
+        await loadApiKeys();
+
+    } catch (error) {
+        showInlineMessage("keyMessage", error.message, true);
+    } finally {
+        setButtonLoading(button, false);
+    }
+}
+
+async function revokeApiKey(keyId) {
+    const key = merchantApiKeys.find(item => Number(item.id) === Number(keyId));
+
+    if (!key) {
+        showInlineMessage("keyMessage", "API key was not found. Refresh the list.", true);
+        return;
+    }
+
+    if (!window.confirm(
+        `Revoke API key ${key.keyPrefix || key.id}? This takes effect immediately.`
+    )) {
+        return;
+    }
+
+    const button = document.querySelector(
+        `[data-revoke-key-id="${Number(keyId)}"]`
+    );
+
+    if (button) setButtonLoading(button, true, "Revoking…");
+
+    try {
+        const csrfHeaders = await getCsrfToken("merchants");
+
+        await api(
+            `/api/v1/merchants/api-keys/${encodeURIComponent(keyId)}`,
+            {
+                method: "DELETE",
+                headers: csrfHeaders
+            }
+        );
+
+        // Clear the payment form key if it is the key being revoked.
+        const paymentKey = $("apiKeyInput").value.trim();
+
+        if (paymentKey && key.keyPrefix &&
+            paymentKey.startsWith(key.keyPrefix)) {
+            $("apiKeyInput").value = "";
+            merchantApiKey = "";
+        }
+
+        showInlineMessage("keyMessage", "API key revoked successfully.");
+        await loadApiKeys();
+
+    } catch (error) {
+        showInlineMessage("keyMessage", error.message, true);
+        if (button) setButtonLoading(button, false);
     }
 }
 
@@ -469,6 +685,8 @@ async function logout() {
         });
 
         merchantApiKey = "";
+        newlyGeneratedApiKey = "";
+        merchantApiKeys = [];
         checkoutUrl = "";
         pendingIdempotencyKey = null;
         pendingPaymentAmount = null;
@@ -499,7 +717,49 @@ function initializeDashboard() {
 
     $("refreshBtn").addEventListener("click", loadMerchantData);
     $("logoutBtn").addEventListener("click", logout);
-    $("generateKeyBtn").addEventListener("click", generateApiKey);
+    $("generateKeyBtn").addEventListener("click", createApiKey);
+    $("rotateKeyBtn").addEventListener("click", rotateApiKeys);
+    $("refreshKeysBtn").addEventListener("click", loadApiKeys);
+
+    $("apiKeysBody").addEventListener("click", event => {
+        const button = event.target.closest("[data-revoke-key-id]");
+        if (!button) return;
+
+        revokeApiKey(button.dataset.revokeKeyId);
+    });
+
+    $("showNewKeyBtn").addEventListener("click", () => {
+        const input = $("newApiKeyValue");
+        const isHidden = input.type === "password";
+
+        input.type = isHidden ? "text" : "password";
+        $("showNewKeyBtn").textContent = isHidden ? "Hide" : "Show";
+    });
+
+    $("copyNewKeyBtn").addEventListener("click", () => {
+        copyText(
+            newlyGeneratedApiKey,
+            "keyMessage",
+            "New API key copied. Store it securely."
+        );
+    });
+
+    $("useNewKeyBtn").addEventListener("click", () => {
+        if (!newlyGeneratedApiKey) return;
+
+        $("apiKeyInput").value = newlyGeneratedApiKey;
+        merchantApiKey = newlyGeneratedApiKey;
+
+        showInlineMessage(
+            "keyMessage",
+            "New API key selected for payment requests."
+        );
+
+        $("apiKeyInput").scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+    });
     $("paymentForm").addEventListener("submit", createPayment);
 
     $("transactionSearch").addEventListener("input", () => {
@@ -507,6 +767,10 @@ function initializeDashboard() {
     });
 
     $("statusFilter").addEventListener("change", () => {
+        renderTransactions(transactions);
+    });
+
+    $("paymentMethodFilter").addEventListener("change", () => {
         renderTransactions(transactions);
     });
 
@@ -579,6 +843,7 @@ function initializeDashboard() {
     });
 
     loadMerchantData();
+    loadApiKeys();
 }
 
 document.addEventListener("DOMContentLoaded", initializeDashboard);

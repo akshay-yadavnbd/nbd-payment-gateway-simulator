@@ -5,6 +5,7 @@ import com.nbd.payments.merchant.dto.MerchantLoginResponse;
 import com.nbd.payments.merchant.dto.MerchantRegistrationRequest;
 import com.nbd.payments.merchant.dto.MerchantRegistrationResponse;
 import com.nbd.payments.merchant.entity.Merchant;
+import com.nbd.payments.merchant.entity.MerchantApiKey;
 import com.nbd.payments.merchant.service.MerchantApiKeyService;
 import com.nbd.payments.merchant.service.MerchantService;
 import com.nbd.payments.payment.dto.PaymentResponse;
@@ -15,6 +16,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
 import java.time.Duration;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -27,6 +29,7 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -49,7 +52,8 @@ public class MerchantController {
         public MerchantController(
                 MerchantService merchantService,
                 MerchantApiKeyService merchantApiKeyService,
-                PaymentService paymentService){
+                PaymentService paymentService
+        ){
                 this.merchantService = merchantService;
                 this.merchantApiKeyService = merchantApiKeyService;
                 this.paymentService = paymentService;
@@ -151,30 +155,113 @@ public class MerchantController {
         }
                 
         @PostMapping("/api-key")
-        public ResponseEntity<Map<String, String>> generateApiKey(
+        public ResponseEntity<?> generateApiKey(
                 Authentication authentication
         ) {
-
-                if (authentication == null ||
-                        authentication.getAuthorities().stream()
-                                .noneMatch(a ->
-                                        a.getAuthority().equals("ROLE_MERCHANT")
-                                )) {
-                return ResponseEntity.status(403).build();
+                if (!isMerchant(authentication)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
                 }
 
-                String merchantId = authentication.getName();
+                String apiKey = merchantApiKeyService.generateApiKey(
+                        authentication.getName()
+                );
 
-                String apiKey = merchantApiKeyService
-                        .generateApiKey(merchantId);
-
-                return ResponseEntity.ok(
+                return ResponseEntity.status(HttpStatus.CREATED).body(
                         Map.of(
                                 "apiKey", apiKey,
                                 "message", "Store this key securely. It will not be shown again."
                         )
                 );
         }
+
+        // List API key metadata. Never expose key hashes.
+        @GetMapping("/api-keys")
+        public ResponseEntity<?> getApiKeys(
+                Authentication authentication
+        ) {
+                if (!isMerchant(authentication)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+                }
+
+                List<ApiKeyResponse> keys = merchantApiKeyService
+                        .getApiKeys(authentication.getName())
+                        .stream()
+                        .map(this::toApiKeyResponse)
+                        .toList();
+
+                return ResponseEntity.ok(keys);
+        }
+
+        // Rotate keys. The service applies the 24-hour grace period.
+        @PostMapping("/api-key/rotate")
+        public ResponseEntity<?> rotateApiKey(
+                Authentication authentication
+        ) {
+                if (!isMerchant(authentication)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+                }
+
+                String apiKey = merchantApiKeyService.rotateApiKey(
+                        authentication.getName()
+                );
+
+                return ResponseEntity.status(HttpStatus.CREATED).body(
+                        Map.of(
+                                "apiKey", apiKey,
+                                "message", "API key rotated. Previous active keys have a 24-hour grace period."
+                        )
+                );
+        }
+
+        // Revoke one key belonging to the authenticated merchant.
+        @DeleteMapping("/api-keys/{keyId}")
+        public ResponseEntity<?> revokeApiKey(
+                @PathVariable Long keyId,
+                Authentication authentication
+        ) {
+                if (!isMerchant(authentication)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+                }
+
+                merchantApiKeyService.revokeApiKey(
+                        authentication.getName(),
+                        keyId
+                );
+
+                return ResponseEntity.noContent().build();
+        }
+
+        private boolean isMerchant(Authentication authentication) {
+                return authentication != null
+                        && authentication.isAuthenticated()
+                        && authentication.getAuthorities().stream()
+                                .anyMatch(authority ->
+                                        "ROLE_MERCHANT".equals(authority.getAuthority())
+                                );
+        }
+
+        private ApiKeyResponse toApiKeyResponse(MerchantApiKey key) {
+                return new ApiKeyResponse(
+                        key.getId(),
+                        key.getKeyPrefix(),
+                        key.getCreatedAt(),
+                        key.getExpiresAt(),
+                        key.getRevokedAt(),
+                        key.getLastUsedAt(),
+                        key.isActive()
+                );
+        }
+
+        // Safe response DTO: deliberately excludes keyHash.
+        public record ApiKeyResponse(
+                Long id,
+                String keyPrefix,
+                OffsetDateTime createdAt,
+                OffsetDateTime expiresAt,
+                OffsetDateTime revokedAt,
+                OffsetDateTime lastUsedAt,
+                boolean active
+        ) {}
         
         @GetMapping("/csrf")
         public ResponseEntity<Map<String, String>> csrf(

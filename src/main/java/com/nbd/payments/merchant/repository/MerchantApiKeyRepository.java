@@ -1,4 +1,3 @@
-
 package com.nbd.payments.merchant.repository;
 
 import com.nbd.payments.merchant.entity.MerchantApiKey;
@@ -6,6 +5,7 @@ import com.nbd.payments.merchant.entity.MerchantApiKey;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -14,5 +14,16 @@ public interface MerchantApiKeyRepository
 
     Optional<MerchantApiKey> findByKeyHash(String keyHash);
 
-    boolean existsByMerchant_Id(Long merchantId);
+    List<MerchantApiKey> findAllByMerchant_IdOrderByCreatedAtDesc(
+            Long merchantId
+    );
+
+    Optional<MerchantApiKey> findByIdAndMerchant_Id(
+            Long id,
+            Long merchantId
+    );
+
+    List<MerchantApiKey> findAllByMerchant_IdAndRevokedAtIsNull(
+            Long merchantId
+    );
 }

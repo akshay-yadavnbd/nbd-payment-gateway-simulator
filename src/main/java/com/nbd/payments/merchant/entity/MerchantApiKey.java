@@ -1,4 +1,3 @@
-
 package com.nbd.payments.merchant.entity;
 
 import jakarta.persistence.*;
@@ -13,12 +12,11 @@ public class MerchantApiKey {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(
         name = "merchant_id",
         referencedColumnName = "id",
-        nullable = false,
-        unique = true
+        nullable = false
     )
     private Merchant merchant;
 
@@ -31,24 +29,46 @@ public class MerchantApiKey {
     private String keyHash;
 
     @Column(
+        name = "key_prefix",
+        length = 24
+    )
+    private String keyPrefix;
+
+    @Column(
         name = "created_at",
         nullable = false,
         updatable = false
     )
     private OffsetDateTime createdAt;
 
+    @Column(name = "expires_at")
+    private OffsetDateTime expiresAt;
+
+    @Column(name = "revoked_at")
+    private OffsetDateTime revokedAt;
+
+    @Column(name = "last_used_at")
+    private OffsetDateTime lastUsedAt;
+
     protected MerchantApiKey() {
         // Required by JPA
     }
 
-    public MerchantApiKey(Merchant merchant, String keyHash) {
+    public MerchantApiKey(
+            Merchant merchant,
+            String keyHash,
+            String keyPrefix
+    ) {
         this.merchant = merchant;
         this.keyHash = keyHash;
+        this.keyPrefix = keyPrefix;
     }
 
     @PrePersist
     protected void onCreate() {
-        this.createdAt = OffsetDateTime.now(ZoneOffset.UTC);
+        if (this.createdAt == null) {
+            this.createdAt = OffsetDateTime.now(ZoneOffset.UTC);
+        }
     }
 
     public Long getId() {
@@ -63,11 +83,48 @@ public class MerchantApiKey {
         return keyHash;
     }
 
+    public String getKeyPrefix() {
+        return keyPrefix;
+    }
+
     public OffsetDateTime getCreatedAt() {
         return createdAt;
     }
 
-    public void replaceKeyHash(String newKeyHash) {
-        this.keyHash = newKeyHash;
+    public OffsetDateTime getExpiresAt() {
+        return expiresAt;
+    }
+
+    public OffsetDateTime getRevokedAt() {
+        return revokedAt;
+    }
+
+    public OffsetDateTime getLastUsedAt() {
+        return lastUsedAt;
+    }
+
+    public void setExpiresAt(OffsetDateTime expiresAt) {
+        this.expiresAt = expiresAt;
+    }
+
+    public void revoke() {
+        this.revokedAt = OffsetDateTime.now(ZoneOffset.UTC);
+    }
+
+    public void markUsed() {
+        this.lastUsedAt = OffsetDateTime.now(ZoneOffset.UTC);
+    }
+
+    public boolean isExpired() {
+        return expiresAt != null &&
+                !expiresAt.isAfter(OffsetDateTime.now(ZoneOffset.UTC));
+    }
+
+    public boolean isRevoked() {
+        return revokedAt != null;
+    }
+
+    public boolean isActive() {
+        return !isExpired() && !isRevoked();
     }
 }

@@ -134,6 +134,25 @@ public class PaymentController {
         ) {
         Merchant merchant = apiKeyService.authenticateApiKey(apiKey);
 
+        Authentication authentication =
+        SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication != null
+                && authentication.isAuthenticated()
+                && authentication.getAuthorities().stream()
+                        .anyMatch(authority ->
+                                authority.getAuthority().equals("ROLE_MERCHANT"))) {
+
+        String loggedInMerchantId = authentication.getName();
+
+        if (!loggedInMerchantId.equals(merchant.getMerchantId())) {
+                throw new ResponseStatusException(
+                        HttpStatus.FORBIDDEN,
+                        "API key is not valid for the logged-in merchant"
+                );
+        }
+        }
+
         return ResponseEntity.ok(
                 paymentService.getMerchantPaymentStatus(merchant, paymentId)
         );

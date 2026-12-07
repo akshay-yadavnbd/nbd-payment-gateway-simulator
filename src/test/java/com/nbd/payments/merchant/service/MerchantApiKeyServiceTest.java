@@ -6,10 +6,15 @@ import com.nbd.payments.merchant.entity.MerchantApiKey;
 import com.nbd.payments.merchant.repository.MerchantRepository;
 import com.nbd.payments.merchant.repository.MerchantApiKeyRepository;
 
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.DisabledException;
+import org.mockito.ArgumentCaptor;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.security.authentication.BadCredentialsException;
 
+import java.time.Instant;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -48,8 +53,8 @@ class MerchantApiKeyServiceTest {
         when(merchantRepository.findByMerchantId("MER-TEST001"))
                 .thenReturn(Optional.of(merchant));
 
-        when(apiKeyRepository.saveAndFlush(any(MerchantApiKey.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+        when(merchantRepository.findByMerchantIdForUpdate("MER-TEST001"))
+                        .thenReturn(Optional.of(merchant));
 
         String apiKey = apiKeyService.generateApiKey("MER-TEST001");
 
@@ -58,7 +63,20 @@ class MerchantApiKeyServiceTest {
 
         verify(apiKeyRepository)
                 .saveAndFlush(any(MerchantApiKey.class));
+
+                ArgumentCaptor<MerchantApiKey> keyCaptor =
+        ArgumentCaptor.forClass(MerchantApiKey.class);
+
+        verify(apiKeyRepository).saveAndFlush(keyCaptor.capture());
+
+        MerchantApiKey savedKey = keyCaptor.getValue();
+
+        assertNotEquals(apiKey, savedKey.getKeyHash());
+        assertEquals(64, savedKey.getKeyHash().length());
+        assertTrue(savedKey.getKeyPrefix().startsWith("nbd_test_"));
     }
+
+    
 
     @Test
     void shouldRejectInactiveMerchant() {
@@ -69,7 +87,7 @@ class MerchantApiKeyServiceTest {
                 "pending@example.test"
         );
 
-        when(merchantRepository.findByMerchantId("MER-TEST002"))
+        when(merchantRepository.findByMerchantIdForUpdate("MER-TEST002"))
                 .thenReturn(Optional.of(merchant));
 
         assertThrows(
@@ -92,4 +110,32 @@ class MerchantApiKeyServiceTest {
         assertEquals(hash1, hash2);
         assertEquals(64, hash1.length());
     }
+
+        @Test
+        void shouldRejectRevokedApiKey() {
+
+        String apiKey = "nbd_test_" + "a".repeat(64);
+        String keyHash = apiKeyService.hashApiKey(apiKey);
+
+        Merchant merchant = new Merchant(
+                "MER-TEST003",
+                "Revoked Key Merchant",
+                "revoked@example.test"
+        );
+
+        merchant.setStatus("ACTIVE");
+
+        MerchantApiKey revokedKey =
+                new MerchantApiKey(merchant, keyHash, "nbd_test_aaaaaaaa");
+
+        revokedKey.revoke();
+
+        when(apiKeyRepository.findByKeyHash(keyHash))
+                .thenReturn(Optional.of(revokedKey));
+
+        assertThrows(
+                BadCredentialsException.class,
+                () -> apiKeyService.authenticateApiKey(apiKey)
+        );
+        }
 }

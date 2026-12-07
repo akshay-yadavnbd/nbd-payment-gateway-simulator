@@ -250,8 +250,11 @@
                             <p class="muted-copy">Review payment requests and manage eligible refunds.</p>
                         </div>
                         <div class="table-controls">
+
                             <input type="search" id="transactionSearch"
-                                   placeholder="Search payment ID…" aria-label="Search transactions">
+                                placeholder="Search payment ID…"
+                                aria-label="Search transactions">
+
                             <select id="statusFilter" aria-label="Filter by status">
                                 <option value="ALL">All statuses</option>
                                 <option value="SUCCESS">Successful</option>
@@ -260,6 +263,14 @@
                                 <option value="REFUNDED">Refunded</option>
                                 <option value="EXPIRED">Expired</option>
                             </select>
+
+                            <select id="paymentMethodFilter"
+                                    aria-label="Filter by payment method">
+                                <option value="ALL">All payment methods</option>
+                                <option value="UPI">UPI</option>
+                                <option value="CARD">Card</option>
+                            </select>
+
                         </div>
                     </div>
 
@@ -270,6 +281,7 @@
                                     <tr>
                                         <th>Payment ID</th>
                                         <th>Amount</th>
+                                        <th>Payment Method</th>
                                         <th>Status</th>
                                         <th>Error</th>
                                         <th>Date</th>
@@ -277,7 +289,7 @@
                                     </tr>
                                 </thead>
                                 <tbody id="transactionsBody">
-                                    <tr><td colspan="6" class="table-empty">Loading transactions…</td></tr>
+                                    <tr><td colspan="7" class="table-empty">Loading transactions…</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -335,22 +347,91 @@
                     </article>
                     
                     <!--API key generating and using existing api key-->    
+                                        
                     <article class="panel-card tool-card api-card" id="api-access">
                         <div class="tool-heading">
                             <div>
                                 <p class="section-kicker">DEVELOPER ACCESS</p>
-                                <h3>API key</h3>
+                                <h3>API key management</h3>
                             </div>
                             <span class="panel-icon">⌘</span>
                         </div>
 
                         <p class="muted-copy api-intro">
-                            Enter your merchant API key to activate your payment creation.
+                            Create and manage the API keys used by your integrations.
+                            Secrets are displayed only once when created or rotated.
                         </p>
+
+                        <div class="api-management-actions">
+                            <button class="primary-button" id="generateKeyBtn" type="button">
+                                Create API key <span>＋</span>
+                            </button>
+                            <button class="secondary-button" id="rotateKeyBtn" type="button">
+                                Rotate API keys
+                            </button>
+                            <button class="secondary-button" id="refreshKeysBtn" type="button">
+                                Refresh list
+                            </button>
+                        </div>
+
+                        <div id="keyMessage" class="inline-message" role="status"
+                            aria-live="polite"></div>
+
+                        <section id="newApiKeyPanel" class="new-api-key-panel" hidden
+                                aria-labelledby="newApiKeyTitle">
+                            <div class="new-api-key-heading">
+                                <strong id="newApiKeyTitle">Your new API key</strong>
+                                <span class="api-key-secure">Shown once</span>
+                            </div>
+                            <p class="muted-copy">
+                                Copy this secret now and store it securely. You cannot retrieve
+                                the complete key later.
+                            </p>
+                            <div class="api-key-input-wrap">
+                                <input type="password" id="newApiKeyValue" readonly
+                                    autocomplete="off" aria-label="New API key">
+                                <button type="button" id="showNewKeyBtn"
+                                        class="api-action-button">Show</button>
+                                <button type="button" id="copyNewKeyBtn"
+                                        class="api-action-button">Copy</button>
+                            </div>
+                            <button type="button" id="useNewKeyBtn" class="text-button">
+                                Use this key for payment requests
+                            </button>
+                        </section>
+
+                        <div class="api-divider"><span>KEYS REGISTERED TO YOUR ACCOUNT</span></div>
+
+                        <div class="api-key-table-wrap">
+                            <table class="api-key-table">
+                                <thead>
+                                    <tr>
+                                        <th>Key</th>
+                                        <th>Created</th>
+                                        <th>Expires</th>
+                                        <th>Last used</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="apiKeysBody">
+                                    <tr>
+                                        <td colspan="6" class="table-empty">Loading API keys…</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <p class="api-key-hint">
+                            Revoking a key takes effect immediately. Rotated keys retain the
+                            backend's 24-hour grace period.
+                        </p>
+
+                        <div class="api-divider"><span>PAYMENT REQUEST AUTHENTICATION</span></div>
 
                         <div class="api-key-field">
                             <div class="api-key-label-row">
-                                <label for="apiKeyInput">Your merchant API key</label>
+                                <label for="apiKeyInput">API key used for payment requests</label>
                                 <span class="api-key-secure">
                                     <span class="api-secure-dot"></span>
                                     Private
@@ -358,61 +439,24 @@
                             </div>
 
                             <div class="api-key-input-wrap">
-                                <input
-                                    type="password"
-                                    id="apiKeyInput"
-                                    placeholder="Paste your API key here"
-                                    autocomplete="off"
-                                    autocapitalize="off"
-                                    spellcheck="false"
-                                    aria-describedby="apiKeyHint keyMessage"
-                                >
-
-                                <button
-                                    type="button"
-                                    id="showKeyBtn"
-                                    class="api-action-button"
-                                    aria-label="Show API key"
-                                >Show</button>
-
-                                <button
-                                    type="button"
-                                    id="copyKeyBtn"
-                                    class="api-action-button"
-                                    aria-label="Copy API key"
-                                >Copy</button>
+                                <input type="password" id="apiKeyInput"
+                                    placeholder="Paste an API key here"
+                                    autocomplete="off" autocapitalize="off"
+                                    spellcheck="false">
+                                <button type="button" id="showKeyBtn"
+                                        class="api-action-button"
+                                        aria-label="Show API key">Show</button>
+                                <button type="button" id="copyKeyBtn"
+                                        class="api-action-button"
+                                        aria-label="Copy API key">Copy</button>
                             </div>
-
-                            <p class="api-key-hint" id="apiKeyHint">
-                                You need to enter your API key again if you refresh the page
+                            <p class="api-key-hint">
+                                This key is kept only in this page session. Enter it again
+                                after refreshing the page.
                             </p>
                         </div>
-
-                        <div class="api-divider">
-                            <span>HAVEN"T GENERATED API KEY YET?</span>
-                        </div>
-
-                        <button
-                            class="primary-button api-generate-button"
-                            id="generateKeyBtn"
-                            type="button"
-                        >
-                            <span>Generate API key</span>
-                            <span aria-hidden="true">→</span>
-                        </button>
-
-                        <p class="api-generation-note">
-                            Your merchant API key can only be generated once.
-                            Store it securely after generation.
-                        </p>
-
-                        <div
-                            id="keyMessage"
-                            class="inline-message"
-                            role="status"
-                            aria-live="polite"
-                        ></div>
                     </article>
+
 
 
                 </section>
