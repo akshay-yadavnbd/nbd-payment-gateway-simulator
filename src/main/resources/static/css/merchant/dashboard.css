@@ -1413,3 +1413,179 @@ button {
     background: #f0f1ef;
     color: #727b75;
 }
+
+.payment-method-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.method-upi {
+    background: #e8f2ff;
+    color: #2563a6;
+}
+
+.method-card {
+    background: #f0eaff;
+    color: #7042a5;
+}
+
+.method-unknown {
+    background: #f0f0f0;
+    color: #666;
+}
+
+
+/* API key management */
+.api-management-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 18px 0;
+}
+
+.api-management-actions .primary-button,
+.api-management-actions .secondary-button {
+    width: auto;
+    min-height: 42px;
+    padding: 10px 16px;
+}
+
+.api-management-actions .secondary-button {
+    border: 1px solid #d9dfd7;
+    border-radius: 8px;
+    background: #fff;
+    color: #27352b;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+}
+
+.api-management-actions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.api-key-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin: 12px 0;
+}
+
+.api-key-table {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.api-key-table th,
+.api-key-table td {
+    padding: 13px 12px;
+    border-bottom: 1px solid #edf0eb;
+    white-space: nowrap;
+    font-size: 13px;
+}
+
+.api-key-table th {
+    color: #68736a;
+    font-weight: 600;
+    background: #f8f9f6;
+}
+
+.api-key-table td {
+    color: #303a32;
+}
+
+.api-key-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+
+.api-key-status.status-active {
+    color: #176b3a;
+    background: #e7f5eb;
+}
+
+.api-key-status.status-revoked,
+.api-key-status.status-expired,
+.api-key-status.status-inactive {
+    color: #8a3939;
+    background: #fbeaea;
+}
+
+.api-revoke-button {
+    padding: 7px 11px;
+    font-size: 12px;
+}
+
+.new-api-key-panel {
+    margin: 18px 0;
+    padding: 16px;
+    border: 1px solid #d8e7d9;
+    border-radius: 10px;
+    background: #f7fbf6;
+}
+
+.new-api-key-panel[hidden] {
+    display: none !important;
+}
+
+.new-api-key-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+    color: #26392a;
+}
+
+.new-api-key-panel .api-key-input-wrap {
+    margin-top: 12px;
+}
+
+.new-api-key-panel .text-button {
+    margin-top: 10px;
+}
+
+.api-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 22px 0 14px;
+    color: #7b857c;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+
+.api-divider::before,
+.api-divider::after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background: #e8ece6;
+}
+
+@media (max-width: 600px) {
+    .api-management-actions {
+        flex-direction: column;
+    }
+
+    .api-management-actions button {
+        width: 100% !important;
+    }
+
+    .new-api-key-heading {
+        align-items: flex-start;
+    }
+}
